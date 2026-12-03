@@ -21,15 +21,11 @@ const SESSION_KEY = "ad.reveal.session";
 
 function Shell({ children }) {
   return (
-    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0B0810] px-8">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: "radial-gradient(120% 90% at 50% 0%, #241B33 0%, #171122 45%, #0A0710 100%)",
-        }}
-      />
-      <VineOrnament className="pointer-events-none absolute -left-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.07]" />
-      <VineOrnament flip className="pointer-events-none absolute -right-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.07]" />
+    <div className="parchment relative flex h-screen w-screen items-center justify-center overflow-hidden px-8">
+      <div className="pointer-events-none absolute inset-5 border border-[#B31B1B]/25" />
+      <div className="pointer-events-none absolute inset-8 border border-[#C9A24B]/45" />
+      <VineOrnament className="pointer-events-none absolute -left-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.22]" />
+      <VineOrnament flip className="pointer-events-none absolute -right-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.22]" />
       <div className="relative z-10 flex max-w-[720px] flex-col items-center text-center">{children}</div>
     </div>
   );
@@ -150,8 +146,8 @@ function HostPage() {
   if (booting) {
     return (
       <Shell>
-        <span className="block h-3 w-3 rotate-45 animate-pulse-glow bg-[#C9A24B]" />
-        <p className="mt-6 font-accent text-[15px] uppercase tracking-[0.5em] text-[#C9A24B]/70">
+        <span className="block h-3 w-3 rotate-45 animate-pulse-glow bg-[#B31B1B]" />
+        <p className="mt-6 font-accent text-[15px] uppercase tracking-[0.5em] text-[#A8832F]">
           Loading the stage
         </p>
       </Shell>
@@ -174,10 +170,10 @@ function HostPage() {
   if (feedIssue && !awards) {
     return (
       <Shell>
-        <p className="font-accent text-[14px] uppercase tracking-[0.5em] text-[#C9A24B]/70">Awards sheet</p>
-        <h1 className="mt-4 font-display text-[44px] leading-tight text-[#F3E8D2]">Not reachable</h1>
-        <Flourish className="mt-4 w-[360px] text-[#C9A24B]/60" />
-        <p className="mt-6 max-w-[560px] font-body text-[20px] leading-relaxed text-[#F3E8D2]/65">
+        <p className="font-accent text-[14px] uppercase tracking-[0.5em] text-[#A8832F]">Awards sheet</p>
+        <h1 className="mt-4 font-display text-[44px] leading-tight text-[#B31B1B]">Not reachable</h1>
+        <Flourish className="mt-4 w-[360px] text-[#C9A24B]" />
+        <p className="mt-6 max-w-[560px] font-body text-[20px] leading-relaxed text-[#111111]/70">
           {feedIssue}
         </p>
         <DiamondRule className="mt-8" />
@@ -186,7 +182,7 @@ function HostPage() {
             type="button"
             onClick={refresh}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-sm border border-[#C9A24B]/70 bg-[#C9A24B] px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#14101C] disabled:opacity-50"
+            className="flex items-center gap-2 rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-7 py-3 font-display text-[17px] tracking-[0.14em] text-white transition-colors hover:bg-[#9E1717] disabled:opacity-50"
           >
             <RefreshCw className="h-4 w-4" strokeWidth={1.6} />
             TRY AGAIN
@@ -194,7 +190,7 @@ function HostPage() {
           <button
             type="button"
             onClick={lock}
-            className="flex items-center gap-2 rounded-sm border border-[#C9A24B]/35 px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#F3E8D2]/70"
+            className="flex items-center gap-2 rounded-sm border border-[#C9A24B] bg-white px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B]"
           >
             <Lock className="h-4 w-4" strokeWidth={1.6} />
             LOCK
@@ -207,10 +203,10 @@ function HostPage() {
   if (!awards || awards.length === 0) {
     return (
       <Shell>
-        <p className="font-accent text-[14px] uppercase tracking-[0.5em] text-[#C9A24B]/70">Awards sheet</p>
-        <h1 className="mt-4 font-display text-[40px] leading-tight text-[#F3E8D2]">No awards yet</h1>
-        <Flourish className="mt-4 w-[340px] text-[#C9A24B]/60" />
-        <p className="mt-6 max-w-[520px] font-body text-[19px] leading-relaxed text-[#F3E8D2]/60">
+        <p className="font-accent text-[14px] uppercase tracking-[0.5em] text-[#A8832F]">Awards sheet</p>
+        <h1 className="mt-4 font-display text-[40px] leading-tight text-[#B31B1B]">No awards yet</h1>
+        <Flourish className="mt-4 w-[340px] text-[#C9A24B]" />
+        <p className="mt-6 max-w-[520px] font-body text-[19px] leading-relaxed text-[#111111]/65">
           The sheet returned an empty list. Add the awards and refresh.
         </p>
         <div className="mt-8 flex gap-4">
@@ -218,7 +214,7 @@ function HostPage() {
             type="button"
             onClick={refresh}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-sm border border-[#C9A24B]/70 bg-[#C9A24B] px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#14101C] disabled:opacity-50"
+            className="flex items-center gap-2 rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-7 py-3 font-display text-[17px] tracking-[0.14em] text-white transition-colors hover:bg-[#9E1717] disabled:opacity-50"
           >
             <RefreshCw className="h-4 w-4" strokeWidth={1.6} />
             REFRESH
@@ -226,7 +222,7 @@ function HostPage() {
           <button
             type="button"
             onClick={lock}
-            className="rounded-sm border border-[#C9A24B]/35 px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#F3E8D2]/70"
+            className="rounded-sm border border-[#C9A24B] bg-white px-7 py-3 font-display text-[17px] tracking-[0.14em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B]"
           >
             LOCK
           </button>

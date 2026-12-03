@@ -4,42 +4,44 @@
 
 @layer base {
   :root {
-    /* After Dark Masquerade Ball palette */
-    --ink: 260 27% 9%;
-    --ink-deep: 260 30% 5%;
-    --ink-soft: 260 22% 13%;
+    /* After Dark — Cornell palette */
+    --cornell: 0 74% 40%;
+    --cornell-deep: 0 76% 30%;
+    --cornell-bright: 0 72% 48%;
     --gold: 41 54% 54%;
     --gold-bright: 42 62% 68%;
     --gold-pale: 40 58% 89%;
-    --gold-deep: 39 46% 34%;
-    --burgundy: 343 74% 27%;
-    --burgundy-deep: 344 72% 17%;
+    --gold-deep: 42 56% 42%;
+    --ink: 0 0% 7%;
+    --beige: 42 55% 86%;
+    --beige-edge: 41 50% 80%;
+    --cream: 42 60% 95%;
 
-    --background: 260 27% 9%;
-    --foreground: 40 58% 89%;
-    --card: 260 24% 11%;
-    --card-foreground: 40 58% 89%;
-    --popover: 260 24% 11%;
-    --popover-foreground: 40 58% 89%;
-    --primary: 41 54% 54%;
-    --primary-foreground: 260 27% 9%;
-    --secondary: 343 40% 20%;
-    --secondary-foreground: 40 58% 89%;
-    --muted: 260 18% 16%;
-    --muted-foreground: 40 16% 64%;
-    --accent: 41 28% 22%;
-    --accent-foreground: 40 58% 89%;
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 40 58% 95%;
-    --border: 41 24% 24%;
-    --input: 41 20% 22%;
-    --ring: 41 54% 54%;
+    --background: 42 55% 86%;
+    --foreground: 0 0% 7%;
+    --card: 42 60% 95%;
+    --card-foreground: 0 0% 7%;
+    --popover: 42 60% 95%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 74% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 42 45% 82%;
+    --secondary-foreground: 0 0% 7%;
+    --muted: 42 45% 82%;
+    --muted-foreground: 42 24% 34%;
+    --accent: 41 54% 54%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 0 74% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 41 45% 62%;
+    --input: 41 45% 62%;
+    --ring: 0 74% 40%;
 
-    --chart-1: 41 54% 54%;
-    --chart-2: 343 74% 40%;
-    --chart-3: 40 58% 80%;
-    --chart-4: 260 30% 42%;
-    --chart-5: 30 40% 62%;
+    --chart-1: 0 74% 40%;
+    --chart-2: 41 54% 54%;
+    --chart-3: 0 0% 7%;
+    --chart-4: 42 56% 42%;
+    --chart-5: 42 45% 82%;
 
     --radius: 0.25rem;
 
@@ -49,14 +51,14 @@
     --font-accent: "Cormorant Garamond", Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-    --sidebar-background: 260 26% 8%;
-    --sidebar-foreground: 40 40% 84%;
-    --sidebar-primary: 41 54% 54%;
-    --sidebar-primary-foreground: 260 27% 9%;
-    --sidebar-accent: 260 20% 15%;
-    --sidebar-accent-foreground: 40 40% 84%;
-    --sidebar-border: 41 24% 22%;
-    --sidebar-ring: 41 54% 54%;
+    --sidebar-background: 42 60% 95%;
+    --sidebar-foreground: 0 0% 7%;
+    --sidebar-primary: 0 74% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 42 50% 88%;
+    --sidebar-accent-foreground: 0 0% 7%;
+    --sidebar-border: 41 45% 70%;
+    --sidebar-ring: 0 74% 40%;
   }
 }
 
@@ -77,8 +79,8 @@
   }
 
   ::selection {
-    background: hsl(var(--gold) / 0.35);
-    color: hsl(var(--gold-pale));
+    background: hsl(var(--cornell) / 0.22);
+    color: #111111;
   }
 }
 
@@ -89,20 +91,52 @@
   .font-accent {
     font-family: var(--font-accent);
   }
+
+  /* Warm parchment page / stage surface */
+  .parchment {
+    background:
+      radial-gradient(120% 100% at 50% 0%, #f7efdb 0%, #efe3c8 46%, #e6d6b4 100%);
+  }
+
+  /* Cream card sitting on the parchment */
+  .paper-panel {
+    background: linear-gradient(165deg, #fffdf7 0%, #f7f0df 100%);
+    border: 1px solid rgba(201, 162, 75, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 30px 90px rgba(17, 17, 17, 0.18);
+  }
+
   .gold-text {
-    background-image: linear-gradient(180deg, #f7efdd 0%, #e8d197 34%, #c9a24b 62%, #8d6f2f 100%);
+    background-image: linear-gradient(180deg, #e4c97f 0%, #c9a24b 58%, #a8832f 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .gold-glow {
-    text-shadow: 0 0 34px rgba(201, 162, 75, 0.35), 0 0 110px rgba(201, 162, 75, 0.16);
+
+  .cornell-text {
+    background-image: linear-gradient(180deg, #c82626 0%, #b31b1b 52%, #8a1414 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .ink-panel {
-    background: linear-gradient(160deg, rgba(31, 24, 44, 0.92) 0%, rgba(17, 13, 25, 0.96) 100%);
-    border: 1px solid rgba(201, 162, 75, 0.28);
-    box-shadow: inset 0 1px 0 rgba(243, 232, 210, 0.06), 0 40px 120px rgba(0, 0, 0, 0.55);
+
+  /* Huge winner name: Cornell red with a gold outline and glow */
+  .winner-name {
+    color: #b31b1b;
+    -webkit-text-stroke: 3px #c9a24b;
+    paint-order: stroke fill;
+    text-shadow:
+      0 0 38px rgba(201, 162, 75, 0.55),
+      0 6px 30px rgba(179, 27, 27, 0.22);
   }
+
+  .red-glow {
+    text-shadow:
+      0 0 30px rgba(179, 27, 27, 0.28),
+      0 0 90px rgba(201, 162, 75, 0.22);
+  }
+
   .no-scroll {
     overflow: hidden;
     overscroll-behavior: none;

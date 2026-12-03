@@ -50,7 +50,7 @@ export default function Stage({
     <div
       ref={hostRef}
       onClick={onClick}
-      className={cn("relative h-screen w-screen overflow-hidden bg-[#05040A]", className)}
+      className={cn("relative h-screen w-screen overflow-hidden bg-[#E6D6B4]", className)}
     >
       <div
         className="absolute left-1/2 top-1/2 origin-center"

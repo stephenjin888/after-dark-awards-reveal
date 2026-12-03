@@ -70,39 +70,37 @@ export default function PinGate({
   }, []);
 
   return (
-    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0B0810] px-5">
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(120% 90% at 50% 0%, #241B33 0%, #171122 45%, #0A0710 100%)",
-        }}
-      />
-      <VineOrnament className="pointer-events-none absolute -left-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.07]" />
-      <VineOrnament flip className="pointer-events-none absolute -right-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.07]" />
-      <CornerFiligree className="pointer-events-none absolute left-6 top-6 text-[#C9A24B] opacity-25" />
-      <CornerFiligree className="pointer-events-none absolute bottom-6 right-6 rotate-180 text-[#C9A24B] opacity-25" />
+    <div className="parchment relative flex h-screen w-screen items-center justify-center overflow-hidden px-5">
+      <div className="absolute inset-5 border border-[#B31B1B]/25" />
+      <div className="absolute inset-8 border border-[#C9A24B]/45" />
+
+      <VineOrnament className="pointer-events-none absolute -left-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.22]" />
+      <VineOrnament flip className="pointer-events-none absolute -right-32 top-0 h-full w-[760px] text-[#C9A24B] opacity-[0.22]" />
+      <CornerFiligree className="pointer-events-none absolute left-6 top-6 text-[#C9A24B]" />
+      <CornerFiligree className="pointer-events-none absolute right-6 top-6 rotate-90 text-[#C9A24B]" />
+      <CornerFiligree className="pointer-events-none absolute bottom-6 right-6 rotate-180 text-[#C9A24B]" />
+      <CornerFiligree className="pointer-events-none absolute bottom-6 left-6 -rotate-90 text-[#C9A24B]" />
 
       <div className="relative z-10 flex w-full max-w-[560px] flex-col items-center text-center">
-        <p className="font-accent text-[clamp(0.65rem,1.6vw,0.85rem)] uppercase tracking-[0.55em] text-[#C9A24B]/80">
+        <p className="font-accent text-[clamp(0.65rem,1.6vw,0.85rem)] uppercase tracking-[0.55em] text-[#A8832F]">
           Cornell Johnson · Winter Formal
         </p>
 
-        <h1 className="mt-5 font-display text-[clamp(1.9rem,5.2vw,3.1rem)] font-bold leading-[1.05] tracking-[0.06em] text-[#F3E8D2]">
+        <h1 className="mt-5 font-display text-[clamp(1.9rem,5.2vw,3.1rem)] font-bold leading-[1.05] tracking-[0.06em] text-[#111111]">
           After Dark
         </h1>
-        <p className="mt-1 font-display text-[clamp(0.95rem,2.6vw,1.5rem)] tracking-[0.34em] text-[#C9A24B]">
+        <p className="mt-1 font-display text-[clamp(0.95rem,2.6vw,1.5rem)] tracking-[0.34em] text-[#B31B1B]">
           MASQUERADE BALL
         </p>
 
         <Flourish className="mt-5 max-w-[380px] text-[#C9A24B]" />
 
-        <p className="mt-5 font-accent text-[clamp(0.9rem,2vw,1.1rem)] italic text-[#F3E8D2]/65">
+        <p className="mt-5 font-accent text-[clamp(0.9rem,2vw,1.1rem)] italic text-[#111111]/65">
           Saturday, December 5 · Memorial Room, Willard Straight Hall
         </p>
 
         <div className="mt-8 w-full">
-          <p className="font-accent text-[clamp(0.6rem,1.4vw,0.72rem)] uppercase tracking-[0.42em] text-[#F3E8D2]/45">
+          <p className="font-accent text-[clamp(0.6rem,1.4vw,0.72rem)] uppercase tracking-[0.42em] text-[#111111]/50">
             Host access · enter PIN
           </p>
 
@@ -117,16 +115,16 @@ export default function PinGate({
               <span
                 key={i}
                 className={cn(
-                  "flex h-[clamp(3rem,7vw,4.2rem)] w-[clamp(2.3rem,5.2vw,3.2rem)] items-center justify-center rounded-sm border transition-all duration-200",
+                  "flex h-[clamp(3rem,7vw,4.2rem)] w-[clamp(2.3rem,5.2vw,3.2rem)] items-center justify-center rounded-sm border bg-white transition-all duration-200",
                   i < pin.length
-                    ? "border-[#C9A24B]/80 bg-[#7A1230]/25 shadow-[0_0_28px_rgba(201,162,75,0.22)]"
-                    : "border-[#C9A24B]/25 bg-[#14101C]/60"
+                    ? "border-[#C9A24B] shadow-[0_6px_18px_rgba(179,27,27,0.16)]"
+                    : "border-[#C9A24B]/55"
                 )}
               >
                 {i < pin.length ? (
-                  <span className="block h-2.5 w-2.5 rotate-45 bg-[#E4C97F]" />
+                  <span className="block h-2.5 w-2.5 rotate-45 bg-[#B31B1B]" />
                 ) : (
-                  <span className="block h-px w-5 bg-[#C9A24B]/30" />
+                  <span className="block h-px w-5 bg-[#C9A24B]/60" />
                 )}
               </span>
             ))}
@@ -134,11 +132,11 @@ export default function PinGate({
 
           <div className="mt-3 flex h-6 items-center justify-center">
             {locked ? (
-              <p className="font-accent text-sm text-[#E4C97F]">Too many attempts. Wait a minute, then try again.</p>
+              <p className="font-accent text-sm text-[#A8832F]">Too many attempts. Wait a minute, then try again.</p>
             ) : error && showError ? (
-              <p className="font-accent text-sm text-[#E8A0B4]">{error}</p>
+              <p className="font-accent text-sm text-[#B31B1B]">{error}</p>
             ) : busy ? (
-              <p className="font-accent text-sm tracking-[0.3em] text-[#C9A24B]">VERIFYING…</p>
+              <p className="font-accent text-sm tracking-[0.3em] text-[#A8832F]">VERIFYING…</p>
             ) : null}
           </div>
 
@@ -151,10 +149,11 @@ export default function PinGate({
                 disabled={busy || locked}
                 className={cn(
                   "flex h-[clamp(2.9rem,6.4vw,3.6rem)] items-center justify-center rounded-sm border font-display text-[clamp(1rem,2.2vw,1.35rem)] transition-all duration-150",
-                  "border-[#C9A24B]/22 bg-[#14101C]/70 text-[#F3E8D2]",
-                  "hover:border-[#C9A24B]/70 hover:bg-[#7A1230]/25 hover:text-[#F7EFDD]",
-                  "active:scale-[0.96] disabled:opacity-40",
-                  (key === "clear" || key === "back") && "text-[#C9A24B]/80"
+                  "border-[#C9A24B] bg-white text-[#111111]",
+                  "hover:border-[#B31B1B] hover:text-[#B31B1B]",
+                  "active:border-[#B31B1B] active:bg-[#B31B1B] active:text-white active:scale-[0.96]",
+                  "disabled:opacity-40",
+                  (key === "clear" || key === "back") && "text-[#A8832F]"
                 )}
               >
                 {key === "back" ? (
@@ -170,7 +169,7 @@ export default function PinGate({
         </div>
 
         <DiamondRule className="mt-7" />
-        <p className="mt-4 font-accent text-[0.68rem] uppercase tracking-[0.32em] text-[#F3E8D2]/30">
+        <p className="mt-4 font-accent text-[0.68rem] uppercase tracking-[0.32em] text-[#111111]/35">
           Awards Reveal · Stage Console
         </p>
       </div>

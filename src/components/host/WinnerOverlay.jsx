@@ -3,7 +3,7 @@ import confetti from "canvas-confetti";
 import { Flourish } from "@/components/stage/Ornaments";
 import useReducedMotion from "@/hooks/useReducedMotion";
 
-const COLORS = ["#C9A24B", "#E4C97F", "#F3E8D2", "#7A1230"];
+const COLORS = ["#B31B1B", "#C9A24B", "#111111", "#FFFFFF"];
 
 export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey = 0 }) {
   const reduced = useReducedMotion();
@@ -58,7 +58,7 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
             startVelocity: 26,
             scalar: 1.5,
             shapes: ["star"],
-            colors: ["#F3E8D2", "#E4C97F"],
+            colors: ["#C9A24B", "#B31B1B", "#111111"],
             origin: { x: 0.5, y: 0.42 },
           }),
         560
@@ -78,7 +78,7 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
       className="pointer-events-auto absolute inset-0 z-40 flex flex-col items-center justify-center animate-fade-in"
       style={{
         background:
-          "radial-gradient(58% 52% at 50% 46%, rgba(122,18,48,0.42) 0%, rgba(9,6,14,0.93) 58%, rgba(5,4,10,0.97) 100%)",
+          "radial-gradient(62% 56% at 50% 46%, rgba(255, 253, 247, 0.97) 0%, rgba(243, 232, 210, 0.97) 52%, rgba(230, 214, 180, 0.98) 100%)",
       }}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -86,38 +86,38 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
           className="animate-pulse-glow absolute left-1/2 top-1/2 h-[900px] w-[1400px] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              "radial-gradient(50% 50% at 50% 50%, rgba(201,162,75,0.16) 0%, transparent 70%)",
+              "radial-gradient(50% 50% at 50% 50%, rgba(201,162,75,0.28) 0%, transparent 70%)",
           }}
         />
       </div>
 
-      <p className="relative font-accent text-[26px] uppercase tracking-[0.85em] text-[#C9A24B]/85">
+      <p className="relative font-accent text-[26px] uppercase tracking-[0.85em] text-[#A8832F]">
         Winner
       </p>
-      <Flourish className="relative mt-3 w-[420px] text-[#C9A24B]/70" />
+      <Flourish className="relative mt-3 w-[420px] text-[#C9A24B]" />
 
       <h2
         key={revealKey}
-        className="animate-reveal-name relative mt-8 max-w-[1640px] px-12 text-center font-display font-bold leading-[1.02] gold-text gold-glow"
+        className="animate-reveal-name winner-name relative mt-8 max-w-[1640px] px-12 text-center font-display font-bold leading-[1.02]"
         style={{ fontSize: size }}
       >
         {name}
       </h2>
 
-      <Flourish className="relative mt-10 w-[520px] text-[#C9A24B]/60" />
+      <Flourish className="relative mt-10 w-[520px] text-[#B31B1B]/45" />
 
       <div className="relative mt-14 flex items-center gap-6">
         <button
           type="button"
           onClick={onSpinAgain}
-          className="rounded-sm border border-[#C9A24B]/70 bg-[#C9A24B] px-10 py-4 font-display text-[22px] tracking-[0.18em] text-[#14101C] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+          className="rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-10 py-4 font-display text-[22px] tracking-[0.18em] text-white transition-transform duration-200 hover:scale-[1.03] hover:bg-[#9E1717] active:scale-[0.98]"
         >
           SPIN AGAIN
         </button>
         <button
           type="button"
           onClick={onDismiss}
-          className="rounded-sm border border-[#C9A24B]/40 px-10 py-4 font-display text-[22px] tracking-[0.18em] text-[#F3E8D2]/80 transition-colors duration-200 hover:border-[#C9A24B]/80 hover:text-[#F3E8D2]"
+          className="rounded-sm border border-[#C9A24B] bg-white px-10 py-4 font-display text-[22px] tracking-[0.18em] text-[#111111] transition-colors duration-200 hover:border-[#B31B1B] hover:text-[#B31B1B]"
         >
           DISMISS
         </button>

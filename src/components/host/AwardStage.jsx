@@ -191,7 +191,7 @@ export default function AwardStage({
           className="absolute inset-0 z-0 cursor-pointer focus:outline-none"
         />
 
-        <div className="absolute left-9 top-6 z-20 font-accent text-[15px] uppercase tracking-[0.44em] text-[#C9A24B]/65">
+        <div className="absolute left-9 top-6 z-20 font-accent text-[15px] uppercase tracking-[0.44em] text-[#A8832F]">
           Award {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </div>
 
@@ -200,7 +200,7 @@ export default function AwardStage({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-sm border border-[#C9A24B]/30 px-3.5 py-1.5 font-display text-[13px] tracking-[0.12em] text-[#F3E8D2]/65 transition-colors hover:border-[#C9A24B]/70 hover:text-[#F3E8D2] disabled:opacity-40"
+            className="flex items-center gap-2 rounded-sm border border-[#C9A24B] bg-white px-3.5 py-1.5 font-display text-[13px] tracking-[0.12em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B] disabled:opacity-40"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} strokeWidth={1.5} />
             {refreshing ? "REFRESHING" : "REFRESH FROM SHEET"}
@@ -208,7 +208,7 @@ export default function AwardStage({
           <button
             type="button"
             onClick={onLock}
-            className="flex items-center gap-2 rounded-sm border border-[#C9A24B]/30 px-3.5 py-1.5 font-display text-[13px] tracking-[0.12em] text-[#F3E8D2]/65 transition-colors hover:border-[#C9A24B]/70 hover:text-[#F3E8D2]"
+            className="flex items-center gap-2 rounded-sm border border-[#C9A24B] bg-white px-3.5 py-1.5 font-display text-[13px] tracking-[0.12em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B]"
           >
             <Lock className="h-3.5 w-3.5" strokeWidth={1.5} />
             BACK TO PIN
@@ -216,16 +216,16 @@ export default function AwardStage({
         </div>
 
         <header className="pointer-events-none z-10 flex flex-col items-center text-center">
-          <p className="font-accent text-[15px] uppercase tracking-[0.62em] text-[#C9A24B]/70">
+          <p className="font-accent text-[15px] uppercase tracking-[0.62em] text-[#A8832F]">
             After Dark · Masquerade Ball
           </p>
           <h1
-            className="mt-1 max-w-[1500px] font-display font-bold leading-[1.02] gold-text"
+            className="mt-1 max-w-[1500px] font-display font-bold leading-[1.02] cornell-text"
             style={{ fontSize: titleSize }}
           >
             {award.award}
           </h1>
-          <Flourish className="mt-1 w-[460px] text-[#C9A24B]/55" />
+          <Flourish className="mt-1 w-[460px] text-[#C9A24B]" />
         </header>
 
         {tiedActive && !tieResolved ? (
@@ -254,7 +254,7 @@ export default function AwardStage({
             {wheelNames.length > 1 ? (
               <p
                 className={cn(
-                  "font-display text-[24px] tracking-[0.22em] text-[#C9A24B]",
+                  "font-display text-[24px] tracking-[0.22em] text-[#B31B1B]",
                   phase === "spinning" && "animate-pulse-glow"
                 )}
               >
@@ -264,7 +264,7 @@ export default function AwardStage({
               <button
                 type="button"
                 onClick={handleStageClick}
-                className="rounded-sm border border-[#C9A24B] bg-[#C9A24B] px-8 py-2.5 font-display text-[18px] tracking-[0.22em] text-[#14101C] transition-transform hover:scale-[1.03]"
+                className="rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-8 py-2.5 font-display text-[18px] tracking-[0.22em] text-white transition-transform hover:scale-[1.03]"
               >
                 REVEAL
               </button>
@@ -284,8 +284,8 @@ export default function AwardStage({
                   className={cn(
                     "block rotate-45 border transition-all duration-300",
                     i === index
-                      ? "h-[11px] w-[11px] border-[#E4C97F] bg-[#C9A24B]"
-                      : "h-[7px] w-[7px] border-[#C9A24B]/40 group-hover:border-[#C9A24B]/90"
+                      ? "h-[11px] w-[11px] border-[#C9A24B] bg-[#B31B1B]"
+                      : "h-[7px] w-[7px] border-[#A8832F]/60 group-hover:border-[#B31B1B]"
                   )}
                 />
               </button>
@@ -297,7 +297,7 @@ export default function AwardStage({
               <button
                 type="button"
                 onClick={toggleScope}
-                className="rounded-sm border border-[#C9A24B]/30 px-4 py-2 font-display text-[15px] tracking-[0.12em] text-[#F3E8D2]/65 transition-colors hover:border-[#C9A24B]/70 hover:text-[#F3E8D2]"
+                className="rounded-sm border border-[#C9A24B] bg-white px-4 py-2 font-display text-[15px] tracking-[0.12em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B]"
               >
                 {scope === "tied" ? "SHOW ALL NOMINEES" : "ONLY TIED NOMINEES"}
               </button>
@@ -310,7 +310,7 @@ export default function AwardStage({
           onClick={onPrev}
           disabled={index === 0}
           aria-label="Previous award"
-          className="absolute left-1 top-1/2 z-20 flex h-[180px] w-[86px] -translate-y-1/2 items-center justify-center text-[#C9A24B]/45 transition-colors hover:text-[#E4C97F] disabled:opacity-15"
+          className="absolute left-1 top-1/2 z-20 flex h-[180px] w-[86px] -translate-y-1/2 items-center justify-center text-[#A8832F]/70 transition-colors hover:text-[#B31B1B] disabled:opacity-20"
         >
           <ChevronLeft className="h-16 w-16" strokeWidth={1} />
         </button>
@@ -319,7 +319,7 @@ export default function AwardStage({
           onClick={onNext}
           disabled={index >= total - 1}
           aria-label="Next award"
-          className="absolute right-1 top-1/2 z-20 flex h-[180px] w-[86px] -translate-y-1/2 items-center justify-center text-[#C9A24B]/45 transition-colors hover:text-[#E4C97F] disabled:opacity-15"
+          className="absolute right-1 top-1/2 z-20 flex h-[180px] w-[86px] -translate-y-1/2 items-center justify-center text-[#A8832F]/70 transition-colors hover:text-[#B31B1B] disabled:opacity-20"
         >
           <ChevronRight className="h-16 w-16" strokeWidth={1} />
         </button>

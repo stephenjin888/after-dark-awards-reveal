@@ -7,9 +7,10 @@ const R = 362;
 const HUB = 54;
 
 const PALETTE = [
-  { fill: "#7A1230", text: "#F6EDDC" },
-  { fill: "#C9A24B", text: "#150F1E" },
-  { fill: "#1C1428", text: "#E4C97F" },
+  { fill: "#B31B1B", text: "#FFFFFF" }, // Cornell red
+  { fill: "#C9A24B", text: "#111111" }, // gold
+  { fill: "#111111", text: "#FFFFFF" }, // black
+  { fill: "#FFFFFF", text: "#111111" }, // white
 ];
 
 const MAX_VEL = 900; // deg / s
@@ -144,8 +145,8 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
   if (total === 0) {
     return (
       <div className="flex h-full w-full items-center justify-center">
-        <div className="flex h-[520px] w-[520px] items-center justify-center rounded-full border border-[#C9A24B]/30 bg-[#14101C]/60">
-          <p className="max-w-[320px] text-center font-accent text-[30px] italic leading-snug text-[#F3E8D2]/55">
+        <div className="flex h-[520px] w-[520px] items-center justify-center rounded-full border border-[#C9A24B]/60 bg-white/70">
+          <p className="max-w-[320px] text-center font-accent text-[30px] italic leading-snug text-[#111111]/55">
             No nominations yet
           </p>
         </div>
@@ -157,19 +158,19 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
     return (
       <div className="relative h-full w-full">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-full w-full">
-          <circle cx={CX} cy={CY} r={R + 12} fill="#0A0710" opacity="0.5" />
-          <circle cx={CX} cy={CY} r={R} fill="#7A1230" stroke="#C9A24B" strokeWidth="2" />
-          <circle cx={CX} cy={CY} r={R - 16} fill="none" stroke="#C9A24B" strokeWidth="1" opacity="0.55" />
+          <circle cx={CX} cy={CY} r={R + 12} fill="#111111" opacity="0.08" />
+          <circle cx={CX} cy={CY} r={R} fill="#B31B1B" stroke="#C9A24B" strokeWidth="3" />
+          <circle cx={CX} cy={CY} r={R - 16} fill="none" stroke="#C9A24B" strokeWidth="1" opacity="0.7" />
           <text
             x={CX}
             y={CY - 10}
             textAnchor="middle"
-            fill="#F6EDDC"
+            fill="#FFFFFF"
             style={{ fontFamily: "var(--font-display)", fontSize: 42, letterSpacing: "0.04em" }}
           >
             {names[0].length > 24 ? `${names[0].slice(0, 23)}…` : names[0]}
           </text>
-          <circle cx={CX} cy={CY + 66} r={HUB} fill="#C9A24B" opacity="0.14" />
+          <circle cx={CX} cy={CY + 66} r={HUB} fill="#C9A24B" opacity="0.35" />
         </svg>
       </div>
     );
@@ -181,17 +182,28 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
   const fontSize = Math.max(9, Math.min(30, arc * 0.7, (R * 0.82) / (maxLen * 0.54)));
   const labelLimit = total >= 60 ? 17 : total >= 40 ? 20 : 30;
 
+  // Alternate red / gold / black / white, and make sure the last wedge never
+  // matches the first one it touches.
+  const wedgePalette = (i) => {
+    let index = i % PALETTE.length;
+    if (i === total - 1 && index === 0) index = 1;
+    return PALETTE[index];
+  };
+
   return (
     <div className="relative h-full w-full">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="h-full w-full">
         <defs>
           <radialGradient id="ad-hub" cx="38%" cy="32%" r="70%">
-            <stop offset="0%" stopColor="#F7EFDD" />
+            <stop offset="0%" stopColor="#F2E2B4" />
             <stop offset="52%" stopColor="#C9A24B" />
-            <stop offset="100%" stopColor="#7C5F26" />
+            <stop offset="100%" stopColor="#A8832F" />
           </radialGradient>
+          <filter id="ad-wheel-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
           <filter id="ad-wheel-glow" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="9" result="blur" />
+            <feGaussianBlur stdDeviation="7" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -199,14 +211,15 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
           </filter>
         </defs>
 
-        <circle cx={CX} cy={CY} r={R + 14} fill="#08060E" opacity="0.55" />
-        <circle cx={CX} cy={CY} r={R + 6} fill="none" stroke="#C9A24B" strokeWidth="1" opacity="0.35" />
+        {/* Soft shadow on the parchment */}
+        <circle cx={CX} cy={CY + 10} r={R + 8} fill="#7A5E2A" opacity="0.22" filter="url(#ad-wheel-shadow)" />
+        <circle cx={CX} cy={CY} r={R + 14} fill="none" stroke="#C9A24B" strokeWidth="1.5" opacity="0.7" />
 
         <g ref={groupRef}>
           {names.map((name, i) => {
             const a0 = i * seg;
             const a1 = a0 + seg;
-            const palette = PALETTE[i % PALETTE.length];
+            const palette = wedgePalette(i);
             const mid = a0 + seg / 2;
             const flip = mid > 180;
             const anchor = flip ? "start" : "end";
@@ -220,10 +233,10 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
                 <path
                   d={wedgePath(a0, a1, R)}
                   fill={palette.fill}
-                  stroke="#C9A24B"
-                  strokeWidth={isWinner ? 3 : 0.8}
-                  strokeOpacity={isWinner ? 1 : 0.45}
-                  opacity={winnerIndex !== null && !isWinner ? 0.55 : 1}
+                  stroke={isWinner ? "#C9A24B" : "#111111"}
+                  strokeWidth={isWinner ? 4 : 1}
+                  strokeOpacity={isWinner ? 1 : 0.22}
+                  opacity={winnerIndex !== null && !isWinner ? 0.5 : 1}
                   filter={isWinner ? "url(#ad-wheel-glow)" : undefined}
                 />
                 <text
@@ -248,22 +261,22 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
           })}
         </g>
 
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#C9A24B" strokeWidth="2.5" />
-        <circle cx={CX} cy={CY} r={R - 10} fill="none" stroke="#C9A24B" strokeWidth="0.8" opacity="0.6" />
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#C9A24B" strokeWidth="3" />
+        <circle cx={CX} cy={CY} r={R - 10} fill="none" stroke="#111111" strokeWidth="0.8" opacity="0.28" />
 
-        <circle cx={CX} cy={CY} r={HUB} fill="#14101C" stroke="#C9A24B" strokeWidth="2" />
-        <circle cx={CX} cy={CY} r={HUB - 14} fill="url(#ad-hub)" />
+        {/* Gold hub with the Cornell-red ornament at its centre */}
+        <circle cx={CX} cy={CY} r={HUB} fill="url(#ad-hub)" stroke="#A8832F" strokeWidth="2" />
+        <circle cx={CX} cy={CY} r={HUB - 15} fill="#FFFFFF" stroke="#C9A24B" strokeWidth="1" opacity="0.9" />
         <path
-          d={`M ${CX} ${CY - 16} L ${CX + 11} ${CY} L ${CX} ${CY + 16} L ${CX - 11} ${CY} Z`}
-          fill="#14101C"
-          opacity="0.75"
+          d={`M ${CX} ${CY - 17} L ${CX + 12} ${CY} L ${CX} ${CY + 17} L ${CX - 12} ${CY} Z`}
+          fill="#B31B1B"
         />
 
         <g filter="url(#ad-wheel-glow)">
           <path
             d={`M ${CX - 22} ${CY - R - 24} L ${CX + 22} ${CY - R - 24} L ${CX} ${CY - R + 16} Z`}
             fill="#C9A24B"
-            stroke="#14101C"
+            stroke="#111111"
             strokeWidth="2"
           />
         </g>
