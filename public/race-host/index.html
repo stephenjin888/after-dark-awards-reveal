@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After Dark Masquerade Ball · Awards Reveal</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="world">
+      <img id="trackbg" src="assets/stage/track_bg.webp" alt="">
+      <div id="track"></div>
+      <div id="ponies"></div>
+      <div id="tags"></div>
+      <div id="wheelwrap" class="hidden"><canvas id="wheel" width="840" height="840"></canvas><div id="pointer"></div><div id="wheelhub"></div></div>
+    </div>
+    <div id="titlebar"><img id="emblem" alt=""><div><div id="awardkicker">The</div><div id="awardtitle">Awards</div><div id="awardsub">Award</div></div></div>
+    <div id="hint"></div>
+    <div id="tiebanner" class="hidden">
+      <div class="tb-ribbon"><span>✦</span> TIE <span>✦</span></div>
+      <div id="tienames"></div>
+      <div class="tb-lock">Resolve the tie with a live vote first</div>
+    </div>
+    <div id="tiepanel" class="hidden">
+      <div class="tp-head">Live Tie-Break Vote</div>
+      <div class="tp-body">
+        <div class="tp-qr"><div id="qr"></div><div class="tp-scan">Scan to vote<br><small>Name + NetID · one vote per NetID</small></div></div>
+        <div class="tp-bars" id="bars"></div>
+      </div>
+      <div class="tp-status" id="tpstatus"></div>
+      <div class="tp-actions" id="tpactions"></div>
+    </div>
+    <div id="photo"></div>
+    <div id="winner" class="hidden">
+      <div class="w-orn">❦ ✦ ❦</div>
+      <div id="wkicker">Winner</div>
+      <div id="wname"></div>
+      <div id="waward"></div>
+      <div class="w-orn bottom">❧ ✦ ☙</div>
+    </div>
+    <canvas id="confetti" width="1920" height="1080"></canvas>
+    <div id="curtain" class="closed">
+      <img id="frame" src="assets/stage/proscenium_frame.webp" alt="">
+      <img id="cleft" src="assets/stage/curtain_left.webp" alt="">
+      <img id="cright" src="assets/stage/curtain_right.webp" alt="">
+      <img id="valance" src="assets/stage/valance.webp" alt="">
+      <div id="curtaincard"><div class="cc-k">After Dark Masquerade Ball</div><div id="cctitle"></div><div class="cc-h" id="cchint">Click or press Space to open</div></div>
+    </div>
+    <div id="hud">
+      <button data-a="prev" title="Previous award (←)">◀</button>
+      <select id="awardsel" title="Award"></select>
+      <button data-a="next" title="Next award (→)">▶</button>
+      <span class="sep"></span>
+      <button data-a="mode-race" id="btnrace" class="on">Race</button>
+      <button data-a="mode-wheel" id="btnwheel">Wheel</button>
+      <span class="sep"></span>
+      <button data-a="field" id="btnfield" class="hidden" title="Race only the tied nominees, or the whole top 6">Field: tied</button>
+      <button data-a="tiebreak" id="btntie" class="hidden">Open live tie-break vote</button>
+      <button data-a="refresh" title="Re-pull the nominees from the sheet">Refresh</button>
+      <button data-a="full" title="Fullscreen (F)">⛶</button>
+      <span id="hudmsg"></span>
+    </div>
+    <div id="pin">
+      <div class="pin-card">
+        <div class="pin-orn">❦</div>
+        <div class="pin-t">Awards Reveal</div>
+        <div class="pin-s">Enter the host PIN</div>
+        <div id="pindots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="pinpad"></div>
+        <div id="pinmsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="assets/pony/rig.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
