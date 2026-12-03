@@ -1,0 +1,45 @@
+{
+  "name": "TieVote",
+  "type": "object",
+  "properties": {
+    "round_id": {
+      "type": "string",
+      "description": "TieRound id this vote belongs to"
+    },
+    "netid": {
+      "type": "string",
+      "description": "Lowercased NetID, one vote per round"
+    },
+    "candidate": {
+      "type": "string",
+      "description": "Chosen nominee name"
+    }
+  },
+  "required": [
+    "round_id",
+    "netid",
+    "candidate"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

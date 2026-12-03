@@ -1,0 +1,60 @@
+{
+  "name": "TieRound",
+  "type": "object",
+  "properties": {
+    "award": {
+      "type": "string",
+      "description": "Award name this tie-break belongs to"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only the tied nominee names"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "open"
+    },
+    "round_number": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "required": [
+    "award",
+    "candidates",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
