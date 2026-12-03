@@ -1,0 +1,148 @@
+/* RaceShow styles — port of race/host/app.css, scoped under .rv-race so / and /vote are untouched.
+   Asset URLs come from RACE_ASSET_BASE via CSS custom properties set inline by RaceShow.jsx
+   (--rv-tag-img = url(RACE_ASSET_BASE + 'pony/tag.webp')). Keyframes are prefixed rv-. */
+.rv-race{--red:#B31B1B;--red2:#7d1010;--gold:#C9A227;--gold2:#E8C766;--ink:#111;--paper:#F1E6CC;--paper2:#E8D9B5}
+.rv-race *{box-sizing:border-box}
+.rv-race{position:fixed;inset:0;overflow:hidden;background:#000;z-index:2147483000;cursor:default;user-select:none;-webkit-user-select:none}
+.rv-race #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--paper);font-family:'Cinzel',Georgia,serif;color:var(--ink)}
+.rv-race .hidden{display:none!important}
+.rv-race #world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.rv-race #trackbg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+/* ---------- track ---------- */
+.rv-race #track{position:absolute;inset:0}
+.rv-race .lane{position:absolute;left:120px;width:1680px;border-top:2px solid rgba(201,162,39,.85);background:linear-gradient(180deg,rgba(255,250,236,.55),rgba(232,217,181,.55));box-shadow:inset 0 -1px 0 rgba(17,17,17,.25)}
+.rv-race .lane:nth-child(even){background:linear-gradient(180deg,rgba(246,236,210,.6),rgba(224,206,166,.6))}
+.rv-race .lane .ln{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 22px 'Cinzel';color:var(--red);opacity:.75}
+.rv-race .lane .fl{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:26px}
+.rv-race #finishline{position:absolute;width:22px;background:repeating-conic-gradient(#111 0 25%,var(--gold2) 0 50%) 0 0/22px 22px;box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,162,39,.6)}
+.rv-race #startline{position:absolute;width:6px;background:var(--red);opacity:.8}
+.rv-race #startlabel,.rv-race #finishlabel{position:absolute;font:700 22px 'Cinzel';letter-spacing:.2em;color:var(--red);text-shadow:0 1px 0 #fff}
+.rv-race #flag{position:absolute;width:190px}
+.rv-race #bunting{position:absolute;left:120px;width:1680px;height:46px;background:
+  conic-gradient(from 150deg at 50% 0,transparent 0 0) ;}
+.rv-race .pennant{position:absolute;top:0;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:42px solid var(--red)}
+.rv-race .pennant.g{border-top-color:var(--gold)}
+.rv-race .pennant.w{border-top-color:#fffaf0}
+.rv-race .pennant.k{border-top-color:#111}
+.rv-race #buntline{position:absolute;left:120px;width:1680px;height:3px;background:var(--gold)}
+/* ---------- ponies ---------- */
+.rv-race .pony{position:absolute;left:0;top:0;will-change:transform}
+.rv-race .pony .inner{position:absolute;left:0;top:0;transform-origin:0 0}
+.rv-race .pony .part{position:absolute;display:block;max-width:none;pointer-events:none}
+.rv-race .pony .horse{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:270px 200px}
+.rv-race .pony .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,25,5,.35),rgba(40,25,5,0))}
+.rv-race #ponies{position:absolute;inset:0;z-index:30}
+.rv-race #tags{position:absolute;inset:0;pointer-events:none;z-index:50}
+.rv-race #track{z-index:10}
+.rv-race .tag{position:absolute;left:0;top:0;height:66px;min-width:240px;padding:0 52px;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:var(--rv-tag-img) center/100% 100% no-repeat;transform:translate(-50%,-50%);white-space:nowrap;will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.rv-race .tag b{font:700 28px/1.05 'Cinzel';color:#111;letter-spacing:.02em}
+.rv-race .tag.pair{height:90px}
+.rv-race .tag.pair b{font-size:24px}
+.rv-race .tag .amp{font:italic 600 20px/1 'Cormorant Garamond';color:var(--red)}
+.rv-race .tag.win{background-image:var(--rv-tag-img);filter:drop-shadow(0 0 10px rgba(232,199,102,.95)) drop-shadow(0 0 3px var(--gold))}
+.rv-race .tag.win b{color:var(--red)}
+/* ---------- title ---------- */
+.rv-race #titlebar{position:absolute;left:50%;top:116px;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:12px 46px 14px;min-width:820px;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(255,251,240,.97),rgba(241,230,204,.94));border:3px solid var(--gold);outline:2px solid #111;outline-offset:5px;border-radius:60px 60px 60px 60px/50px 50px 50px 50px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20}
+.rv-race #emblem{height:96px;max-width:120px;object-fit:contain}
+.rv-race #titlebar > div{text-align:center}
+.rv-race #awardkicker{font:italic 600 30px/1 'Cormorant Garamond';color:#5b4a1e}
+.rv-race #awardtitle{font:700 58px/1.05 'Cinzel Decorative';color:var(--red);letter-spacing:.02em;text-shadow:0 2px 0 rgba(201,162,39,.45)}
+.rv-race #awardsub{font:700 22px/1.2 'Cinzel';letter-spacing:.42em;color:#111;margin-top:2px}
+.rv-race #hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:600 26px 'Cinzel';letter-spacing:.12em;color:#111;background:rgba(255,250,238,.88);border:2px solid var(--gold);border-radius:30px;padding:8px 30px;z-index:155;transition:opacity .4s;white-space:nowrap}
+.rv-race #hint:empty{opacity:0}
+/* ---------- wheel ---------- */
+.rv-race #wheelwrap{position:absolute;left:960px;top:680px;width:650px;height:650px;transform:translate(-50%,-50%);z-index:30}
+.rv-race #wheel{width:650px;height:650px;border-radius:50%;box-shadow:0 0 0 10px var(--gold),0 0 0 16px #111,0 16px 40px rgba(0,0,0,.35)}
+.rv-race #pointer{position:absolute;left:50%;top:-40px;transform:translateX(-50%);width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-top:66px solid var(--red);filter:drop-shadow(0 0 0 #111) drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.rv-race #wheelhub{position:absolute;left:50%;top:50%;width:110px;height:110px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,var(--gold) 55%,#7a5b0c);border:5px solid #111}
+/* ---------- tie ---------- */
+.rv-race #tiebanner{position:absolute;left:50%;top:470px;transform:translate(-50%,-50%) rotate(-3deg);z-index:60;text-align:center;padding:18px 70px 22px;background:#111;border:5px solid var(--gold);outline:3px solid var(--red);outline-offset:6px;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:rv-tbpulse 2.2s ease-in-out infinite}
+@keyframes rv-tbpulse{0%,100%{transform:translate(-50%,-50%) rotate(-3deg) scale(1)}50%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.03)}}
+.rv-race .tb-ribbon{font:700 120px/1 'Cinzel Decorative';color:var(--gold2);letter-spacing:.12em}
+.rv-race .tb-ribbon span{font-size:60px;color:var(--red);vertical-align:middle}
+.rv-race #tienames{font:600 36px 'Cinzel';color:#fff;margin-top:8px}
+.rv-race .tb-lock{font:italic 600 32px 'Cormorant Garamond';color:var(--gold2);margin-top:6px}
+.rv-race #tiebanner.shake{animation:rv-shake .5s}
+@keyframes rv-shake{0%,100%{transform:translate(-50%,-50%) rotate(-3deg)}25%{transform:translate(-52%,-50%) rotate(-4deg)}75%{transform:translate(-48%,-50%) rotate(-2deg)}}
+.rv-race #tiepanel{position:absolute;left:50%;top:540px;transform:translate(-50%,-50%);width:1500px;z-index:70;background:rgba(255,251,240,.98);border:4px solid var(--gold);outline:3px solid #111;outline-offset:6px;border-radius:26px;padding:26px 40px 30px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.rv-race .tp-head{text-align:center;font:700 54px 'Cinzel Decorative';color:var(--red)}
+.rv-race .tp-body{display:flex;gap:46px;align-items:center;margin-top:16px}
+.rv-race .tp-qr{text-align:center}
+.rv-race #qr{width:360px;height:360px;background:#fff;border:4px solid #111;padding:14px}
+.rv-race #qr svg,.rv-race #qr img{width:100%;height:100%;display:block}
+.rv-race .tp-scan{font:700 30px 'Cinzel';margin-top:10px}
+.rv-race .tp-scan small{font:italic 600 24px 'Cormorant Garamond';color:#5b4a1e}
+.rv-race .tp-bars{flex:1;display:flex;flex-direction:column;gap:22px}
+.rv-race .bar{position:relative}
+.rv-race .bar .bn{font:700 34px 'Cinzel';margin-bottom:6px}
+.rv-race .bar .bt{height:54px;background:#efe3c3;border:2px solid #111;border-radius:28px;overflow:hidden;position:relative}
+.rv-race .bar .bf{height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red));transition:width .8s ease;border-right:4px solid var(--gold)}
+.rv-race .bar .bp{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:700 30px 'Cinzel';color:#111}
+.rv-race .tp-status{text-align:center;font:italic 600 34px 'Cormorant Garamond';margin-top:18px;min-height:40px}
+.rv-race .tp-actions{display:flex;gap:20px;justify-content:center;margin-top:12px}
+.rv-race .tp-actions button,.rv-race .bigbtn{font:700 30px 'Cinzel';padding:14px 38px;border-radius:40px;border:3px solid #111;background:var(--red);color:#fff;cursor:pointer;letter-spacing:.06em}
+.rv-race .tp-actions button.alt{background:#fff;color:#111}
+/* ---------- winner ---------- */
+.rv-race #photo{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:140}
+.rv-race #winner{position:absolute;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(255,250,236,.96) 0,rgba(241,230,204,.93) 45%,rgba(120,20,20,.75) 100%)}
+.rv-race #winner .w-orn{font-size:64px;color:var(--gold);letter-spacing:.3em}
+.rv-race #wkicker{font:700 66px 'Cinzel';letter-spacing:.5em;color:#111;margin:6px 0 8px;padding-left:.5em}
+.rv-race #wname{font:700 150px/1.04 'Cinzel Decorative';color:var(--red);text-align:center;max-width:1760px;
+  -webkit-text-stroke:2px #8a6a10;text-shadow:0 4px 0 var(--gold),0 8px 0 rgba(17,17,17,.35),0 0 40px rgba(232,199,102,.8);transform-origin:center}
+.rv-race #wname .amp{display:block;font:italic 600 90px/1 'Cormorant Garamond';-webkit-text-stroke:0;color:#111;text-shadow:none;margin:6px 0}
+.rv-race #waward{font:italic 600 46px 'Cormorant Garamond';color:#111;margin-top:18px}
+.rv-race #winner.in #wname{animation:rv-wpop 1.2s cubic-bezier(.2,1.4,.4,1) both}
+.rv-race #winner.in #wkicker{animation:rv-wfade .8s .5s both}
+.rv-race #winner.in #waward,.rv-race #winner.in .w-orn{animation:rv-wfade .8s .8s both}
+@keyframes rv-wpop{0%{transform:translate(var(--fx,0),var(--fy,0)) scale(.18);opacity:.2}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes rv-wfade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.rv-race #confetti{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:160;pointer-events:none}
+/* ---------- curtain ---------- */
+.rv-race #curtain{position:absolute;inset:0;z-index:200;pointer-events:none}
+.rv-race #curtain img{position:absolute;max-width:none}
+.rv-race #frame{left:0;top:0;width:1920px;height:1080px;transition:opacity 1.2s ease}
+.rv-race #cleft{left:0;top:0;width:960px;height:1080px;transform-origin:0 0;transition:transform 2.2s cubic-bezier(.5,0,.2,1.08)}
+.rv-race #cright{left:960px;top:0;width:960px;height:1080px;transform-origin:100% 0;transition:transform 2.2s cubic-bezier(.5,0,.2,1.08)}
+.rv-race #valance{left:150px;top:0;width:1620px;height:270px;transition:transform 1.8s ease;transform-origin:50% 0}
+.rv-race #curtain.open #cleft{transform:translateX(-86%) scaleX(.55)}
+.rv-race #curtain.open #cright{transform:translateX(86%) scaleX(.55)}
+.rv-race #curtain.open #frame{opacity:0}
+.rv-race #curtain.open #valance{transform:translateY(-120px) scaleY(.85)}
+.rv-race #curtain.open #curtaincard{opacity:0;transform:translate(-50%,-50%) scale(.9)}
+.rv-race #curtaincard{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);text-align:center;padding:30px 70px 34px;background:rgba(17,17,17,.82);border:4px solid var(--gold);border-radius:24px;transition:opacity .6s,transform .6s;min-width:900px}
+.rv-race .cc-k{font:700 26px 'Cinzel';letter-spacing:.4em;color:var(--gold2)}
+.rv-race #cctitle{font:700 76px/1.1 'Cinzel Decorative';color:#fff;margin:12px 0;text-shadow:0 3px 0 var(--red)}
+.rv-race .cc-h{font:italic 600 34px 'Cormorant Garamond';color:var(--gold2)}
+/* ---------- hud ---------- */
+.rv-race #hud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(17,17,17,.88);border:2px solid var(--gold);border-radius:40px;transition:opacity .5s;opacity:0}
+.rv-race #hud.show{opacity:1}
+.rv-race #hud button,.rv-race #hud select{font:700 22px 'Cinzel';padding:8px 18px;border-radius:24px;border:2px solid var(--gold);background:#1d1d1d;color:#f5e9c8;cursor:pointer;white-space:nowrap}
+.rv-race #hud button.on{background:var(--red);color:#fff}
+.rv-race #hud select{max-width:420px}
+.rv-race #hud .sep{width:2px;height:30px;background:rgba(201,162,39,.5)}
+.rv-race #hudmsg{font:italic 600 22px 'Cormorant Garamond';color:var(--gold2);max-width:400px}
+/* ---------- pin ---------- */
+.rv-race #pin{position:absolute;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2a0909,#000)}
+.rv-race #pin.hidden{display:none}
+.rv-race .pin-card{text-align:center;padding:40px 70px;background:var(--paper);border:4px solid var(--gold);outline:3px solid var(--red);outline-offset:8px;border-radius:30px}
+.rv-race .pin-orn{font-size:54px;color:var(--gold)}
+.rv-race .pin-t{font:700 64px 'Cinzel Decorative';color:var(--red)}
+.rv-race .pin-s{font:italic 600 34px 'Cormorant Garamond'}
+.rv-race #pindots{display:flex;gap:18px;justify-content:center;margin:22px 0}
+.rv-race #pindots i{width:30px;height:30px;border-radius:50%;border:3px solid #111;background:#fff}
+.rv-race #pindots i.f{background:var(--red)}
+.rv-race #pinpad{display:grid;grid-template-columns:repeat(3,110px);gap:14px;justify-content:center}
+.rv-race #pinpad button{height:90px;font:700 40px 'Cinzel';border-radius:20px;border:3px solid #111;background:#fffaf0;cursor:pointer}
+.rv-race #pinpad button:active{background:var(--gold2)}
+.rv-race #pinmsg{min-height:44px;margin-top:16px;font:italic 600 30px 'Cormorant Garamond';color:var(--red);max-width:620px}
+.rv-race .pin-card.shake{animation:rv-pshake .45s}
+@keyframes rv-pshake{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+
+
+/* ---------- Base44 / Tailwind preflight guards ---------- */
+/* Tailwind preflight sets img{max-width:100%;height:auto}; rig parts need their exact px boxes (ids still win for #emblem). */
+.rv-race img{max-width:none}
+.rv-race button,.rv-race select{line-height:normal}

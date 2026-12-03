@@ -1,0 +1,12 @@
+/* PuppetTheater styles — port of puppet/preview/template.html <style>, scoped under .rv-puppet (does not touch /, /vote
+   or the existing Stage.jsx shell). Typography matches /race: Cinzel / gold / Cornell red. Images load from STAGE_ASSET_BASE (set in JS). */
+.rv-puppet{position:fixed;inset:0;z-index:2147483000;margin:0;background:#050308;overflow:hidden;font-family:'Cinzel',Georgia,'Times New Roman',serif;user-select:none;-webkit-user-select:none}
+.rv-puppet *{box-sizing:border-box}
+.rv-puppet #wrap{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.rv-puppet #pstage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#0b0610}
+.rv-puppet .node{position:absolute;will-change:transform}
+.rv-puppet .node>img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.rv-puppet #ptitle{position:absolute;left:0;right:0;top:996px;text-align:center;z-index:400;color:#E8C766;font:700 44px 'Cinzel Decorative','Cinzel',Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 12px #000,0 0 22px #7d1010,0 3px 0 #B31B1B;opacity:0;transition:opacity .6s;pointer-events:none}
+.rv-puppet #phud{position:absolute;right:26px;top:18px;z-index:500;color:#cdb77c;font:16px/1.4 system-ui,sans-serif;background:rgba(10,4,12,.6);padding:8px 12px;border:1px solid #6b5527;border-radius:6px}
+.rv-puppet #phud b{font:700 18px 'Cinzel',serif;color:#E8C766}
+.rv-puppet #phud.hide{display:none}
