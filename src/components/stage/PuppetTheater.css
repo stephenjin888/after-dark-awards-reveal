@@ -10,3 +10,7 @@
 .rv-puppet #phud{position:absolute;right:26px;top:18px;z-index:500;color:#cdb77c;font:16px/1.4 system-ui,sans-serif;background:rgba(10,4,12,.6);padding:8px 12px;border:1px solid #6b5527;border-radius:6px}
 .rv-puppet #phud b{font:700 18px 'Cinzel',serif;color:#E8C766}
 .rv-puppet #phud.hide{display:none}
+
+/* Tailwind preflight: img{max-width:100%;height:auto}. Rig nodes size the <img> via width/height:100%. */
+.rv-puppet img{max-width:none!important;max-height:none!important}
+.rv-puppet img:not([src]),.rv-puppet img[src=""]{display:none!important}

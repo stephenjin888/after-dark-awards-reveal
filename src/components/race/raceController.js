@@ -97,7 +97,7 @@ export function createRaceController(opts) {
     }
     var sl = el('div', '', t); sl.id = 'startline'; sl.style.left = (START_X - 3) + 'px'; sl.style.top = g.top + 'px'; sl.style.height = (TRACK_BOT - g.top) + 'px';
     var fl2 = el('div', '', t); fl2.id = 'finishline'; fl2.style.left = (FINISH_X - 11) + 'px'; fl2.style.top = (g.top - 4) + 'px'; fl2.style.height = (TRACK_BOT - g.top + 4) + 'px';
-    var flag = el('img', '', t); flag.id = 'flag'; flag.src = ASSET + 'pony/finish_flag.webp'; flag.alt = '';
+    var flag = el('img', '', t); flag.id = 'flag'; flag.src = ASSET + 'pony/finish_flag.webp'; flag.alt = ''; flag.addEventListener('error', function () { flag.style.display = 'none'; });
     flag.style.left = (FINISH_X - 6) + 'px'; flag.style.top = (g.top - 268) + 'px';
     var fll = el('div', '', t); fll.id = 'finishlabel'; fll.textContent = 'FINISH'; fll.style.left = (FINISH_X + 20) + 'px'; fll.style.top = (TRACK_BOT - 34) + 'px';
     var stl = el('div', '', t); stl.id = 'startlabel'; stl.textContent = 'START'; stl.style.left = (START_X + 12) + 'px'; stl.style.top = (TRACK_BOT - 34) + 'px';
@@ -114,8 +114,14 @@ export function createRaceController(opts) {
     var p = RIG.parts[id]; var sc = Array.isArray(p.scale) ? p.scale : [p.scale, p.scale];
     var im = el('img', 'part', parent); im.alt = ''; im.draggable = false;
     im.src = ASSET + 'pony/' + partFile(id, p, v) + '.webp';
-    im.style.width = (p.w * sc[0]) + 'px'; im.style.height = (p.h * sc[1]) + 'px';
-    im.style.left = (p.pos[0] - p.pivot[0] * sc[0]) + 'px'; im.style.top = (p.pos[1] - p.pivot[1] * sc[1]) + 'px';
+    im.addEventListener('error', function () { im.style.display = 'none'; });
+    var w = (p.w * sc[0]), h = (p.h * sc[1]);
+    im.setAttribute('width', String(Math.round(w)));
+    im.setAttribute('height', String(Math.round(h)));
+    im.style.setProperty('width', w + 'px', 'important');
+    im.style.setProperty('height', h + 'px', 'important');
+    im.style.setProperty('left', (p.pos[0] - p.pivot[0] * sc[0]) + 'px', 'important');
+    im.style.setProperty('top', (p.pos[1] - p.pivot[1] * sc[1]) + 'px', 'important');
     im.style.transformOrigin = (p.pivot[0] * sc[0]) + 'px ' + (p.pivot[1] * sc[1]) + 'px';
     return im;
   }
@@ -138,7 +144,10 @@ export function createRaceController(opts) {
     lanes = order.map(function (name, i) {
       var v = pal[i % pal.length];
       var root2 = el('div', 'pony', $('ponies')); root2.style.zIndex = 10 + i;
-      var inner = el('div', 'inner', root2); inner.style.transform = 'scale(' + g.s + ')';
+      var inner = el('div', 'inner', root2);
+      inner.style.setProperty('--rv-s', String(g.s));
+      inner.style.setProperty('transform', 'scale(' + g.s + ')', 'important');
+      inner.style.setProperty('transform-origin', '0 0', 'important');
       var sh = el('div', 'shadow', inner); sh.style.left = '-120px'; sh.style.top = (HOOF - 40) + 'px'; sh.style.width = '900px'; sh.style.height = '90px';
       mkPart('pole', v, inner);
       var horse = el('div', 'horse', inner);
@@ -153,7 +162,12 @@ export function createRaceController(opts) {
   }
   function placePony(l) {
     var s = l.s;
-    l.root.style.transform = 'translate(' + (l.x - NOSE * s).toFixed(1) + 'px,' + (l.baseline - HOOF * s).toFixed(1) + 'px)';
+    // left/top (not transform) so a host stylesheet that resets transform cannot collapse every pony to one lane.
+    var px = (l.x - NOSE * s).toFixed(1) + 'px';
+    var py = (l.baseline - HOOF * s).toFixed(1) + 'px';
+    l.root.style.setProperty('left', px, 'important');
+    l.root.style.setProperty('top', py, 'important');
+    l.root.style.setProperty('transform', 'none', 'important');
     var ty = l.baseline - (HOOF + 330) * s - 40;
     l.tag.style.transform = 'translate(' + (l.x - (NOSE - POLE_X) * s).toFixed(1) + 'px,' + ty.toFixed(1) + 'px) translate(-50%,-50%)';
   }

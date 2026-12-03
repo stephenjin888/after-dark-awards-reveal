@@ -28,7 +28,7 @@ export default function RaceShow() {
     <div className="rv-race" ref={rootRef} style={{ '--rv-tag-img': `url(${A('pony/tag.webp')})` }}>
       <div id="stage">
         <div id="world">
-          <img id="trackbg" src={A('stage/track_bg.webp')} alt="" />
+          <div id="trackbg" style={{ backgroundImage: `url(${A('stage/track_bg.webp')})` }} />
           <div id="track"></div>
           <div id="ponies"></div>
           <div id="tags"></div>
