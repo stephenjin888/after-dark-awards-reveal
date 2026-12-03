@@ -1,5 +1,5 @@
 // Imperative controller for RaceShow — a line-for-line port of race/host/app.js, scoped to the page root.
-// RaceShow renders the static DOM skeleton once; this file drives it (rAF loop, keypad, race, wheel, ties).
+// RaceShow renders the static DOM skeleton once; this file drives it (rAF loop, keypad, race, ties).
 // No secrets here: the PIN is typed on the keypad and kept only in the api closure. No vote counts anywhere.
 import { createRevealApi } from './api.js';
 import { randInt, shuffleInPlace } from './random.js';
@@ -8,8 +8,8 @@ import { PONY_RIG } from './ponyRig.js';
 import { fitStage } from './stageFit.js';
 import {
   VARIANTS, START_X, FINISH_X, NOSE, HOOF, POLE_X, TRACK_BOT, RACE_T, TAU,
-  clamp, lerp, sameSet, isLocked as lockedAward, gateNames as gateNamesFor, wheelNames as wheelNamesFor,
-  laneGeom, planRace, sample, wheelTarget, wheelLandedIndex,
+  clamp, lerp, sameSet, isLocked as lockedAward, gateNames as gateNamesFor,
+  laneGeom, planRace, sample,
 } from './raceMath.js';
 
 // opts: { root, apiBase, assetBase, manual }
@@ -21,7 +21,7 @@ export function createRaceController(opts) {
   var SETUP_MSG = 'Setup needed: paste the Apps Script web app URL into config.js.';
 
   var awards = [], cur = 0, mode = 'race', fieldMode = 'tied';
-  var phase = 'pin', lanes = [], race = null, wheel = null, tie = null, gTime = 0;
+  var phase = 'pin', lanes = [], race = null, tie = null, gTime = 0;
   var cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   var flash = 0, confetti = [], hudTimer = null, lastWinner = null;
   var dead = false, timers = [], offs = [], rafId = null;
@@ -295,62 +295,6 @@ export function createRaceController(opts) {
     confetti.forEach(function (p) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 1.7))); cx.restore(); });
   }
 
-  // ---------------- wheel ----------------
-  var WC = [['#B31B1B', '#fff'], ['#F4EAD2', '#111'], ['#111111', '#E8C766'], ['#C9A227', '#111']];
-  function setupWheel() {
-    var a = award(); if (!a) return;
-    wheel = { names: wheelNamesFor(a, fieldMode), th: 0, w: 0, state: 'idle', target: null };
-    drawWheel();
-  }
-  function drawWheel() {
-    if (!wheel) return;
-    var cv = $('wheel'), cx = cv.getContext('2d'), n = Math.max(1, wheel.names.length), Rr = 420, seg = TAU / n;
-    cx.clearRect(0, 0, 840, 840); cx.save(); cx.translate(420, 420); cx.rotate(wheel.th);
-    for (var i = 0; i < n; i++) {
-      var c = WC[(n % 4 === 1 && i === n - 1) ? 1 : i % 4];
-      cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, Rr, -Math.PI / 2 + i * seg, -Math.PI / 2 + (i + 1) * seg); cx.closePath();
-      cx.fillStyle = c[0]; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#C9A227'; cx.stroke();
-      cx.save(); cx.rotate(-Math.PI / 2 + (i + 0.5) * seg); cx.fillStyle = c[1]; cx.textAlign = 'right'; cx.textBaseline = 'middle';
-      var label = wheel.names[i] || '', fs = n > 8 ? 24 : 30;
-      cx.font = '700 ' + fs + 'px Cinzel';
-      while (cx.measureText(label).width > Rr - 90 && fs > 13) { fs--; cx.font = '700 ' + fs + 'px Cinzel'; }
-      cx.fillText(label, Rr - 22, 0); cx.restore();
-    }
-    cx.restore();
-  }
-  function startSpin() {
-    var a = award(); if (isLocked(a)) { lockShake(); return; }
-    phase = 'spinning'; wheel.state = 'spin'; hint('Click or press Space to stop');
-  }
-  function stopSpin() {
-    phase = 'stopping'; wheel.state = 'waiting'; hint('');
-    // `reveal` is requested only when the host clicks stop.
-    var a = award(), params = { action: 'reveal', award: cur }; if (a.tied) params.mode = fieldMode;
-    api(params).then(function (rv) {
-      if (!rv || !rv.ok) { wheel.state = 'spin'; phase = 'spinning'; hudMsg((rv && rv.error) || 'Could not load the result.'); return; }
-      lastWinner = { name: rv.leader, pair: !!rv.pair, award: rv.award };
-      var idx = wheel.names.indexOf(rv.leader);
-      if (idx < 0) { wheel.names.push(rv.leader); wheel.names.sort(); idx = wheel.names.indexOf(rv.leader); drawWheel(); }
-      wheel.target = wheelTarget(wheel.th, wheel.w, idx, wheel.names.length); // lands on the leader, never random
-      wheel.state = 'decel';
-      hooks.wheelTarget = { leader: rv.leader, idx: idx };
-    }).catch(function () { if (dead) return; wheel.state = 'spin'; phase = 'spinning'; hudMsg('Cannot reach the sheet.'); });
-  }
-  function stepWheel(dt) {
-    if (!wheel || mode !== 'wheel') return;
-    if (wheel.state === 'spin' || wheel.state === 'waiting') { wheel.w = Math.min(TAU * 2.2, wheel.w + TAU * 2.5 * dt); wheel.th += wheel.w * dt; drawWheel(); }
-    else if (wheel.state === 'decel') {
-      var g = wheel.target; g.t += dt; var u = Math.min(1, g.t / g.T);
-      wheel.th = g.th0 + g.d * (1 - Math.pow(1 - u, 3)); drawWheel();
-      if (u >= 1) {
-        wheel.state = 'stopped'; wheel.w = 0;
-        hooks.wheelLanded = wheel.names[wheelLandedIndex(wheel.th, wheel.names.length)];
-        later(function () { showWinner(null); }, 600);
-        phase = 'wheeldone';
-      }
-    }
-  }
-
   // ---------------- tie lock + live tie-break ----------------
   function applyLock() {
     var a = award(), locked = isLocked(a);
@@ -433,7 +377,6 @@ export function createRaceController(opts) {
     var a = award(); if (!a) return;
     race = null; resetCam();
     buildLanes(gateNames(a), a.pair);
-    setupWheel();
     applyLock();
   }
   function goto(i, first) {
@@ -454,7 +397,7 @@ export function createRaceController(opts) {
     phase = 'opening'; $('curtain').classList.add('open'); $('curtain').classList.remove('closed');
     later(function () {
       if (isLocked()) { phase = 'locked'; hint(award().empty ? 'No nominations for this award yet' : 'Tie! Host: press T or use “Open live tie-break vote”'); }
-      else { phase = 'ready'; hint(mode === 'race' ? 'Click or press Space to start the race' : 'Click or press Space to spin'); }
+      else { phase = 'ready'; hint('Click or press Space to start the race'); }
     }, MANUAL ? 50 : 2300);
   }
   function closeCurtain(cb) {
@@ -469,32 +412,19 @@ export function createRaceController(opts) {
       var a = award(); setTitle(a); resetField();
       if ($('curtain').classList.contains('open')) {
         phase = isLocked() ? 'locked' : 'ready';
-        hint(isLocked() ? 'Tie! Host: press T or use “Open live tie-break vote”' : (mode === 'race' ? 'Click or press Space to start the race' : 'Click or press Space to spin'));
+        hint(isLocked() ? 'Tie! Host: press T or use “Open live tie-break vote”' : 'Click or press Space to start the race');
       }
     }).catch(function () { if (!dead) hudMsg('Cannot reach the sheet.'); });
   }
-  function setMode(m) {
-    if (phase === 'racing' || phase === 'racewait' || phase === 'spinning' || phase === 'stopping') return;
-    mode = m;
-    $('btnrace').classList.toggle('on', m === 'race'); $('btnwheel').classList.toggle('on', m === 'wheel');
-    $('wheelwrap').classList.toggle('hidden', m !== 'wheel');
-    ['ponies', 'tags'].forEach(function (id) { $(id).style.visibility = m === 'race' ? 'visible' : 'hidden'; });
-    $('track').style.visibility = m === 'race' ? 'visible' : 'hidden';
-    if (phase === 'winner' || phase === 'wheeldone') { $('winner').classList.add('hidden'); confetti.length = 0; drawConfetti(); phase = 'ready'; }
-    resetField();
-    if (phase === 'ready') hint(m === 'race' ? 'Click or press Space to start the race' : 'Click or press Space to spin');
-  }
-
   // ---------------- input ----------------
   function primary() {
     if (phase === 'pin') return;
     if (tie && !$('tiepanel').classList.contains('hidden')) return;
     switch (phase) {
       case 'closed': resetField(); openCurtain(); break;
-      case 'ready': if (mode === 'race') startRace(); else startSpin(); break;
+      case 'ready': startRace(); break;
       case 'locked': lockShake(); break;
-      case 'spinning': stopSpin(); break;
-      case 'winner': case 'wheeldone': if (phase === 'winner') dismissWinner(); break;
+      case 'winner': dismissWinner(); break;
     }
   }
   on($('stage'), 'click', function (ev) {
@@ -508,7 +438,6 @@ export function createRaceController(opts) {
     if (k === ' ' || k === 'Enter') { ev.preventDefault(); primary(); }
     else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown') { ev.preventDefault(); goto(cur + 1); }
     else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { ev.preventDefault(); goto(cur - 1); }
-    else if (k === 'm' || k === 'M') setMode(mode === 'race' ? 'wheel' : 'race');
     else if (k === 't' || k === 'T') tieOpen();
     else if (k === 'r' || k === 'R') refresh();
     else if (k === 'h' || k === 'H') $('hud').classList.toggle('show');
@@ -521,7 +450,6 @@ export function createRaceController(opts) {
     var b = ev.target.closest('button'); if (!b) return;
     var a = b.dataset.a;
     if (a === 'prev') goto(cur - 1); else if (a === 'next') goto(cur + 1);
-    else if (a === 'mode-race') setMode('race'); else if (a === 'mode-wheel') setMode('wheel');
     else if (a === 'tiebreak') tieOpen(); else if (a === 'refresh') refresh(); else if (a === 'full') toggleFull();
     else if (a === 'field') { if (phase === 'racing' || phase === 'racewait') return; fieldMode = fieldMode === 'all' ? 'tied' : 'all'; resetField(); }
   });
@@ -533,7 +461,7 @@ export function createRaceController(opts) {
   function step(dt) {
     gTime += dt;
     lanes.forEach(function (l) { animPony(l, dt); });
-    stepRace(dt); stepWheel(dt); stepCam(dt); stepConfetti(dt);
+    stepRace(dt); stepCam(dt); stepConfetti(dt);
     if (flash > 0) { flash = Math.max(0, flash - dt * 2.2); $('photo').style.opacity = (flash * 0.85).toFixed(3); }
   }
   var last = null;

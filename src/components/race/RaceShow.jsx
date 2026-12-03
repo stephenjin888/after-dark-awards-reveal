@@ -1,8 +1,8 @@
-// /race — pony-race awards reveal (Race default, Wheel via M). Port of race/host/index.html + app.js.
+// / and /race — pony-race awards reveal. Port of race/host/index.html + app.js.
 // This component renders the static 1920x1080 skeleton once; ./raceController.js drives it imperatively
-// (rAF loop, PIN keypad, race/wheel/tie logic) exactly like the original page. No state => React never re-renders it.
-// window.__reveal (tick/state/shuffleInPlace/lastPlan/winnerShown/wheelTarget/wheelLanded) is set on purpose for tests.
-// Client-only: src/routes/race.jsx sets ssr:false (window, canvas, rAF, crypto).
+// (rAF loop, PIN keypad, race/tie logic) exactly like the original page. No state => React never re-renders it.
+// window.__reveal (tick/state/shuffleInPlace/lastPlan/winnerShown) is set on purpose for tests.
+// Client-only: src/routes/index.jsx and race.jsx set ssr:false (window, canvas, rAF, crypto).
 import React, { useEffect, useRef } from 'react';
 import './RaceShow.css';
 import { REVEAL_API_URL, RACE_ASSET_BASE } from './config.js';
@@ -32,11 +32,6 @@ export default function RaceShow() {
           <div id="track"></div>
           <div id="ponies"></div>
           <div id="tags"></div>
-          <div id="wheelwrap" className="hidden">
-            <canvas id="wheel" width="840" height="840"></canvas>
-            <div id="pointer"></div>
-            <div id="wheelhub"></div>
-          </div>
         </div>
         <div id="titlebar">
           <img id="emblem" alt="" />
@@ -88,9 +83,6 @@ export default function RaceShow() {
           <button type="button" data-a="prev" title="Previous award (←)">◀</button>
           <select id="awardsel" title="Award"></select>
           <button type="button" data-a="next" title="Next award (→)">▶</button>
-          <span className="sep"></span>
-          <button type="button" data-a="mode-race" id="btnrace" className="on">Race</button>
-          <button type="button" data-a="mode-wheel" id="btnwheel">Wheel</button>
           <span className="sep"></span>
           <button type="button" data-a="field" id="btnfield" className="hidden" title="Race only the tied nominees, or the whole top 6">Field: tied</button>
           <button type="button" data-a="tiebreak" id="btntie" className="hidden">Open live tie-break vote</button>

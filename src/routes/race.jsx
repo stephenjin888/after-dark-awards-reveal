@@ -6,7 +6,7 @@ export const Route = createFileRoute("/race")({
   head: () => ({
     meta: [
       { title: "Pony race reveal · After Dark Masquerade Ball" },
-      { name: "description", content: "Host-only pony race and wheel reveal for the After Dark Masquerade Ball awards." },
+      { name: "description", content: "Host-only pony race reveal for the After Dark Masquerade Ball awards." },
     ],
     links: [
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" },
