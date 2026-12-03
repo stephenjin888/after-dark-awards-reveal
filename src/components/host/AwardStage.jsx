@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Lock, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import Stage from "@/components/stage/Stage";
 import { Flourish } from "@/components/stage/Ornaments";
 import SpinWheel from "@/components/host/SpinWheel";
@@ -7,7 +8,7 @@ import WinnerOverlay from "@/components/host/WinnerOverlay";
 import TieBanner from "@/components/host/TieBanner";
 import TiePanel from "@/components/host/TiePanel";
 import useReducedMotion from "@/hooks/useReducedMotion";
-import { hostOpenRound } from "@/lib/server-fns";
+import { getWinner, hostOpenRound } from "@/lib/server-fns";
 import { cn } from "@/lib/utils";
 
 export default function AwardStage({
@@ -43,7 +44,11 @@ export default function AwardStage({
   useEffect(() => {
     setTieNames(award.topTied?.length >= 2 ? award.topTied : []);
     setTieResolved(false);
-  }, [award.topTied?.join("|")]);
+    setWinnerIndex(null);
+    setOverlay(false);
+    setPhase("idle");
+    wheelRef.current?.reset();
+  }, [award.topTied?.join("|"), award.nominees?.join("|")]);
 
   const tiedActive = tieNames.length >= 2;
   const wheelNames = useMemo(
@@ -59,7 +64,7 @@ export default function AwardStage({
     wheelRef.current?.reset();
   };
 
-  const handleStageClick = () => {
+  const handleStageClick = async () => {
     if (panelOpen || overlay || opening) return;
     if (wheelNames.length === 0) return;
 
@@ -70,14 +75,53 @@ export default function AwardStage({
       return;
     }
 
+    // Tied or nobody voted: nothing to land on until a tie-break round is closed.
+    if (phase === "blocked") return;
+
     if (phase === "idle") {
       setWinnerIndex(null);
       setPhase("spinning");
       wheelRef.current?.start();
-    } else if (phase === "spinning") {
-      setPhase("stopping");
-      wheelRef.current?.stop();
+      return;
     }
+
+    if (phase !== "spinning") return;
+
+    // Ask the server for the leader while the wheel keeps turning.
+    setPhase("stopping");
+    let res = null;
+    try {
+      res = await getWinner({ data: { session, awardIndex: index, award: award.award } });
+    } catch {
+      res = null;
+    }
+
+    if (!res?.ok) {
+      wheelRef.current?.abort();
+      setPhase("idle");
+      toast.error(
+        res?.error === "unauthorized"
+          ? "Host session expired. Lock and enter the PIN again."
+          : res?.message || "Could not read the winner from the sheet."
+      );
+      return;
+    }
+
+    if (!res.leader) {
+      wheelRef.current?.abort();
+      setPhase("blocked");
+      return;
+    }
+
+    const target = wheelNames.findIndex((name) => name === res.leader);
+    if (target < 0) {
+      wheelRef.current?.abort();
+      setPhase("idle");
+      toast.error(`${res.leader} is not on this wheel. Refresh from the sheet, then spin again.`);
+      return;
+    }
+
+    wheelRef.current?.stopAt(target);
   };
 
   const handleStop = (winner) => {
@@ -124,23 +168,16 @@ export default function AwardStage({
     }
   };
 
-  const revealWinner = (name) => {
-    const found = wheelNames.findIndex((entry) => entry === name);
-    setWinnerIndex(found >= 0 ? found : null);
-    setRevealKey((k) => k + 1);
-    setOverlay(true);
+  // A tie-break round closed with one leader: the banner goes away and the host
+  // can spin, which lands on that leader (decided on the server).
+  const resolveTie = () => {
     setPanelOpen(false);
     setRound(null);
     setTieResolved(true);
-  };
-
-  const spinTied = (names) => {
-    setTieNames(names);
-    setScope("tied");
-    setTieResolved(false);
-    setPanelOpen(false);
-    setRound(null);
-    resetReveal();
+    setWinnerIndex(null);
+    setOverlay(false);
+    setPhase("idle");
+    wheelRef.current?.reset();
   };
 
   const toggleScope = () => {
@@ -163,9 +200,8 @@ export default function AwardStage({
             <TiePanel
               round={round}
               session={session}
-              onRevealWinner={revealWinner}
+              onResolved={resolveTie}
               onRevote={(names) => openTie(names)}
-              onSpinTied={spinTied}
               onCancel={() => {
                 setPanelOpen(false);
                 setRound(null);
@@ -175,6 +211,7 @@ export default function AwardStage({
           {overlay && winnerName ? (
             <WinnerOverlay
               name={winnerName}
+              pair={Boolean(award.pair)}
               revealKey={revealKey}
               onSpinAgain={handleSpinAgain}
               onDismiss={() => setOverlay(false)}
@@ -242,6 +279,7 @@ export default function AwardStage({
             <SpinWheel
               ref={wheelRef}
               names={wheelNames}
+              pair={Boolean(award.pair)}
               winnerIndex={safeWinner}
               onStop={handleStop}
               reduced={reduced}
@@ -258,7 +296,15 @@ export default function AwardStage({
                   phase === "spinning" && "animate-pulse-glow"
                 )}
               >
-                {phase === "spinning" ? "CLICK TO STOP" : "CLICK TO SPIN"}
+                {phase === "spinning"
+                  ? "CLICK TO STOP"
+                  : phase === "stopping"
+                    ? "STOPPING…"
+                    : phase === "blocked"
+                      ? tiedActive
+                        ? "TIE · OPEN A TIE-BREAK"
+                        : "NO VOTES YET"
+                      : "CLICK TO SPIN"}
               </p>
             ) : wheelNames.length === 1 ? (
               <button

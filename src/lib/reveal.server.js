@@ -144,10 +144,29 @@ export async function loadAwards({ force = false } = {}) {
       const topTied = (Array.isArray(entry?.topTied) ? entry.topTied : [])
         .map((name) => clean(name, 120))
         .filter(Boolean);
-      return { award: clean(entry?.award, 160), nominees, topTied };
+      return {
+        award: clean(entry?.award, 160),
+        nominees,
+        topTied,
+        pair: Boolean(entry?.pair),
+        leader: clean(entry?.leader, 120),
+      };
     })
     .filter((entry) => entry.award);
 
   cache = { at: Date.now(), awards };
   return awards;
+}
+
+/**
+ * What the browser is allowed to see. The leader (and the sheet's winner) never
+ * leave the server until the host clicks stop, so they are stripped here.
+ */
+export function publicAward(entry) {
+  return {
+    award: entry.award,
+    nominees: entry.nominees,
+    topTied: entry.topTied,
+    pair: entry.pair,
+  };
 }

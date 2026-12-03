@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { splitPair } from "@/lib/pair";
 
 const SIZE = 780;
 const CX = SIZE / 2;
@@ -28,7 +29,10 @@ function wedgePath(a0, a1, radius) {
   return `M ${CX} ${CY} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${large} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
 }
 
-const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null, onStop, reduced = false }, ref) {
+const SpinWheel = forwardRef(function SpinWheel(
+  { names = [], pair = false, winnerIndex = null, onStop, reduced = false },
+  ref
+) {
   const groupRef = useRef(null);
   const namesRef = useRef(names);
   const stopRef = useRef(onStop);
@@ -73,7 +77,7 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
         s.angle = s.target;
         s.vel = 0;
         paint();
-        if (stopRef.current) stopRef.current(s.winner);
+        if (s.winner >= 0 && stopRef.current) stopRef.current(s.winner);
         return;
       }
     } else {
@@ -94,15 +98,15 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
       cancelAnimationFrame(s.raf);
       s.raf = requestAnimationFrame(loop);
     },
-    stop() {
+    // Deterministic: the wheel lands exactly on the wedge the server named.
+    stopAt(index) {
       const s = stateRef.current;
       const total = namesRef.current.length;
       if (s.mode !== "accel" || total < 2) return;
 
+      const winner = Math.max(0, Math.min(total - 1, Math.floor(index)));
       const seg = 360 / total;
-      const winner = Math.floor(Math.random() * total);
-      const jitter = (Math.random() - 0.5) * seg * 0.55;
-      const center = winner * seg + seg / 2 + jitter;
+      const center = winner * seg + seg / 2;
 
       const targetMod = ((-center % 360) + 360) % 360;
       const currentMod = ((s.angle % 360) + 360) % 360;
@@ -112,9 +116,20 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
       const turns = 4;
       s.from = s.angle;
       s.target = s.angle + turns * 360 + delta;
-      s.dur = reducedRef.current ? 1000 : 3300 + Math.random() * 500;
+      s.dur = reducedRef.current ? 900 : 3400;
       s.t0 = performance.now();
       s.winner = winner;
+      s.mode = "decel";
+    },
+    // Nothing to land on (tie, no votes, bad answer): coast to a stop, no reveal.
+    abort() {
+      const s = stateRef.current;
+      if (s.mode !== "accel") return;
+      s.from = s.angle;
+      s.target = s.angle + 320;
+      s.dur = reducedRef.current ? 600 : 1500;
+      s.t0 = performance.now();
+      s.winner = -1;
       s.mode = "decel";
     },
     reset() {
@@ -141,6 +156,7 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
   }, []);
 
   const total = names.length;
+  const singlePair = total === 1 && pair ? splitPair(names[0]) : null;
 
   if (total === 0) {
     return (
@@ -168,19 +184,59 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
             fill="#FFFFFF"
             style={{ fontFamily: "var(--font-display)", fontSize: 42, letterSpacing: "0.04em" }}
           >
-            {names[0].length > 24 ? `${names[0].slice(0, 23)}…` : names[0]}
+            {singlePair ? (
+              <>
+                <tspan x={CX} y={CY - 22} style={{ fontSize: 36 }}>
+                  {singlePair.first}
+                </tspan>
+                <tspan x={CX} y={CY + 26} style={{ fontSize: 36 }}>
+                  {singlePair.second}
+                </tspan>
+              </>
+            ) : names[0].length > 24 ? (
+              `${names[0].slice(0, 23)}…`
+            ) : (
+              names[0]
+            )}
           </text>
-          <circle cx={CX} cy={CY + 66} r={HUB} fill="#C9A24B" opacity="0.35" />
+          {singlePair ? null : (
+            <circle cx={CX} cy={CY + 66} r={HUB} fill="#C9A24B" opacity="0.35" />
+          )}
         </svg>
       </div>
     );
   }
 
   const seg = 360 / total;
-  const maxLen = Math.max(...names.map((name) => name.length), 1);
-  const arc = (2 * Math.PI * R * 0.62) / total;
-  const fontSize = Math.max(9, Math.min(30, arc * 0.7, (R * 0.82) / (maxLen * 0.54)));
-  const labelLimit = total >= 60 ? 17 : total >= 40 ? 20 : 30;
+  const INNER = HUB + 26;
+  const OUTER = R - 20;
+  const RADIAL = OUTER - INNER;
+  const maxChars = Math.max(6, Math.floor((RADIAL * 0.94) / (9 * 0.53)));
+
+  // One wedge per nominee. A pair breaks at " & " onto two lines so both stay legible.
+  const wedgeLines = (name) => {
+    const split = pair ? splitPair(name) : null;
+    const raw = split ? [split.first, split.second] : [name];
+    return raw.map((line) => (line.length > maxChars ? `${line.slice(0, maxChars - 1)}…` : line));
+  };
+
+  // Auto-shrink: fit the text radially, and keep the block inside the wedge's
+  // arc even at its innermost point so it never reaches a neighbouring wedge.
+  const fitSize = (lines) => {
+    const widest = Math.max(...lines.map((line) => line.length), 1);
+    const twoLines = lines.length > 1;
+    const height = lines.length * 1.08;
+    let size = Math.min(30, (RADIAL * 0.94) / (widest * 0.53));
+    for (let pass = 0; pass < 2; pass += 1) {
+      const width = widest * 0.53 * size;
+      const inner = twoLines
+        ? Math.max(INNER, (INNER + OUTER) / 2 - width / 2)
+        : Math.max(INNER, OUTER - width);
+      const arc = (2 * Math.PI * inner * seg) / 360;
+      size = Math.min(size, (arc * 0.82) / height);
+    }
+    return Math.max(9, size);
+  };
 
   // Alternate red / gold / black / white, and make sure the last wedge never
   // matches the first one it touches.
@@ -222,10 +278,12 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
             const palette = wedgePalette(i);
             const mid = a0 + seg / 2;
             const flip = mid > 180;
-            const anchor = flip ? "start" : "end";
+            const lines = wedgeLines(name);
+            const twoLines = lines.length > 1;
+            const fontSize = fitSize(lines);
+            const anchor = twoLines ? "middle" : flip ? "start" : "end";
             const rotation = flip ? mid + 90 : mid - 90;
-            const point = polar(mid, R - 16);
-            const label = name.length > labelLimit ? `${name.slice(0, labelLimit - 1)}…` : name;
+            const point = polar(mid, twoLines ? (INNER + OUTER) / 2 : OUTER);
             const isWinner = winnerIndex === i;
 
             return (
@@ -254,7 +312,18 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
                     letterSpacing: "0.01em",
                   }}
                 >
-                  {label}
+                  {twoLines ? (
+                    <>
+                      <tspan x={point.x} y={point.y - fontSize * 0.56}>
+                        {lines[0]}
+                      </tspan>
+                      <tspan x={point.x} y={point.y + fontSize * 0.56}>
+                        {lines[1]}
+                      </tspan>
+                    </>
+                  ) : (
+                    lines[0]
+                  )}
                 </text>
               </g>
             );

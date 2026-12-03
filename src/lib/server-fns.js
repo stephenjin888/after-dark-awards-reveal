@@ -6,6 +6,7 @@ import {
   issueSession,
   loadAwards,
   noteFailure,
+  publicAward,
   safeEqual,
   secretStatus,
   verifySession,
@@ -60,7 +61,7 @@ export const getAwards = createServerFn({ method: "POST" })
     if (!auth.ok) return auth;
 
     try {
-      const awards = await loadAwards({ force: Boolean(data.refresh) });
+      const awards = (await loadAwards({ force: Boolean(data.refresh) })).map(publicAward);
       return { ok: true, awards, session: auth.session, fetchedAt: Date.now() };
     } catch (error) {
       return {
@@ -71,6 +72,43 @@ export const getAwards = createServerFn({ method: "POST" })
         secrets: secretStatus(),
       };
     }
+  });
+
+/**
+ * The only way a leader reaches the browser: the host has clicked stop.
+ * Always a fresh pull of the sheet, and only the single leader comes back.
+ */
+export const getWinner = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      session: z.string().min(10).max(2000),
+      awardIndex: z.number().int().min(0).max(200).optional(),
+      award: z.string().min(1).max(160).optional(),
+    })
+  )
+  .handler(async ({ data, context }) => {
+    const auth = await authorizeHost({ session: data.session });
+    if (!auth.ok) return auth;
+
+    let awards;
+    try {
+      awards = await loadAwards({ force: true });
+    } catch (error) {
+      return { ok: false, error: "feed_error", message: describeFeedError(error) };
+    }
+
+    // Name first: a fresh pull can shift the order the client last saw.
+    const entry =
+      (data.award ? awards.find((candidate) => candidate.award === data.award) : null) ||
+      (typeof data.awardIndex === "number" ? awards[data.awardIndex] : null);
+    if (!entry) return { ok: false, error: "award_missing" };
+
+    const nominees = entry.nominees || [];
+    if (entry.leader && nominees.includes(entry.leader)) return { ok: true, leader: entry.leader };
+
+    // The sheet has no single leader (tie or no votes): only a tie-break round
+    // the host has closed with one leader can decide this award.
+    return { ok: true, leader: await closedRoundLeader(context, entry.award, nominees) };
   });
 
 export const hostOpenRound = createServerFn({ method: "POST" })
@@ -201,6 +239,26 @@ export const hostCancelRound = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+async function closedRoundLeader(context, awardName, nominees) {
+  const db = context.getBase44().asServiceRole.entities;
+  const rounds = listOf(
+    await db.TieRound.filter({ award: awardName, status: "closed" }, { sort: "-created_date", limit: 1 })
+  );
+  const round = rounds[0];
+  if (!round) return "";
+
+  const votes = listOf(await db.TieVote.filter({ round_id: round.id }, { limit: 2000 }));
+  if (!votes.length) return "";
+
+  const counts = (round.candidates || []).map((candidate) => ({
+    candidate,
+    votes: votes.filter((vote) => vote.candidate === candidate).length,
+  }));
+  const leaders = leadersOf(counts, votes.length);
+  if (leaders.length !== 1) return "";
+  return nominees.includes(leaders[0]) ? leaders[0] : "";
+}
 
 function leadersOf(counts, total) {
   if (!total) return [];

@@ -2,10 +2,11 @@ import { useEffect } from "react";
 import confetti from "canvas-confetti";
 import { Flourish } from "@/components/stage/Ornaments";
 import useReducedMotion from "@/hooks/useReducedMotion";
+import { splitPair } from "@/lib/pair";
 
 const COLORS = ["#B31B1B", "#C9A24B", "#111111", "#FFFFFF"];
 
-export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey = 0 }) {
+export default function WinnerOverlay({ name, pair = false, onSpinAgain, onDismiss, revealKey = 0 }) {
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -71,7 +72,9 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
     };
   }, [reduced, revealKey]);
 
-  const size = Math.max(64, Math.min(184, 1520 / Math.max(9, name.length) / 0.6));
+  const lines = pair ? splitPair(name) : null;
+  const longest = lines ? Math.max(lines.first.length, lines.second.length) : name.length;
+  const size = Math.max(56, Math.min(lines ? 148 : 184, 1520 / Math.max(9, longest) / 0.6));
 
   return (
     <div
@@ -92,7 +95,7 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
       </div>
 
       <p className="relative font-accent text-[26px] uppercase tracking-[0.85em] text-[#A8832F]">
-        Winner
+        {lines ? "Winners" : "Winner"}
       </p>
       <Flourish className="relative mt-3 w-[420px] text-[#C9A24B]" />
 
@@ -101,7 +104,14 @@ export default function WinnerOverlay({ name, onSpinAgain, onDismiss, revealKey 
         className="animate-reveal-name winner-name relative mt-8 max-w-[1640px] px-12 text-center font-display font-bold leading-[1.02]"
         style={{ fontSize: size }}
       >
-        {name}
+        {lines ? (
+          <>
+            <span className="block">{lines.first}</span>
+            <span className="block">{lines.second}</span>
+          </>
+        ) : (
+          name
+        )}
       </h2>
 
       <Flourish className="relative mt-10 w-[520px] text-[#B31B1B]/45" />

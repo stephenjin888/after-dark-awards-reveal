@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { hostCancelRound, hostCloseRound, hostRoundResults } from "@/lib/server-fns";
 
-export default function TiePanel({ round, session, onRevealWinner, onRevote, onSpinTied, onCancel }) {
+export default function TiePanel({ round, session, onResolved, onRevote, onCancel }) {
   const [live, setLive] = useState(null);
   const [final, setFinal] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export default function TiePanel({ round, session, onRevealWinner, onRevote, onS
     closedRef.current = true;
     setFinal(res);
     setLive(res);
-    if (res.leaders?.length === 1) onRevealWinner(res.leaders[0]);
+    if (res.leaders?.length === 1) onResolved(res.leaders[0]);
   };
 
   const handleCancel = async () => {
@@ -111,7 +111,7 @@ export default function TiePanel({ round, session, onRevealWinner, onRevote, onS
               <p className="font-accent text-[18px] uppercase tracking-[0.42em] text-[#A8832F]">
                 {final ? "Vote closed" : "Live tie-break vote"}
               </p>
-              <h2 className="mt-2 truncate font-display text-[44px] font-bold leading-tight text-[#111111]">
+              <h2 className="mt-2 break-words font-display text-[40px] font-bold leading-[1.14] text-[#111111]">
                 {round.award}
               </h2>
             </div>
@@ -192,19 +192,11 @@ export default function TiePanel({ round, session, onRevealWinner, onRevote, onS
                     type="button"
                     onClick={() => onRevote(leaders)}
                     disabled={busy}
-                    className="rounded-sm border border-[#C9A24B] bg-white px-7 py-3 font-display text-[18px] tracking-[0.14em] text-[#111111] transition-colors hover:border-[#B31B1B] hover:text-[#B31B1B] disabled:opacity-40"
+                    className="rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-8 py-3 font-display text-[18px] tracking-[0.14em] text-white transition-transform hover:scale-[1.02] hover:bg-[#9E1717] disabled:opacity-40"
                   >
                     RE-VOTE
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => onSpinTied(leaders)}
-                  disabled={leaders.length < 2}
-                  className="rounded-sm border border-[#B31B1B] bg-[#B31B1B] px-8 py-3 font-display text-[18px] tracking-[0.14em] text-white transition-transform hover:scale-[1.02] hover:bg-[#9E1717] disabled:opacity-40"
-                >
-                  SPIN THE TIED NAMES
-                </button>
               </>
             ) : (
               <button
