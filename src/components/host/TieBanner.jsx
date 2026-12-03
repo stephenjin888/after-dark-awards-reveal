@@ -1,7 +1,7 @@
 export default function TieBanner({ tied = [], onOpen, busy = false, error = "" }) {
   return (
-    <div className="relative z-20 mt-3 flex w-full flex-col items-center">
-      <div className="flex items-center gap-5 rounded-sm border border-[#C9A24B]/55 bg-[#7A1230]/45 px-7 py-2.5 backdrop-blur-[2px]">
+    <div className="pointer-events-none relative z-20 mt-3 flex w-full flex-col items-center">
+      <div className="pointer-events-auto flex items-center gap-5 rounded-sm border border-[#C9A24B]/55 bg-[#7A1230]/45 px-7 py-2.5 backdrop-blur-[2px]">
         <span className="font-display text-[26px] font-bold tracking-[0.34em] text-[#E4C97F]">TIE</span>
         <span className="h-8 w-px bg-[#C9A24B]/45" />
         <span className="max-w-[820px] truncate font-body text-[24px] text-[#F3E8D2]/90">

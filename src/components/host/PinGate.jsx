@@ -1,48 +1,73 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Delete } from "lucide-react";
 import { CornerFiligree, DiamondRule, Flourish, VineOrnament } from "@/components/stage/Ornaments";
 import { cn } from "@/lib/utils";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"];
 
-export default function PinGate({ onSubmit, busy = false, error = "", errorNonce = 0, locked = false }) {
+export default function PinGate({
+  onSubmit,
+  busy = false,
+  error = "",
+  errorNonce = 0,
+  locked = false,
+  onUnlock,
+}) {
   const [pin, setPin] = useState("");
   const [shakeKey, setShakeKey] = useState(0);
+  const [showError, setShowError] = useState(true);
+  const pinRef = useRef("");
+  const pressRef = useRef(() => {});
+
+  const writePin = (value) => {
+    pinRef.current = value;
+    setPin(value);
+  };
 
   useEffect(() => {
     if (errorNonce > 0) {
+      pinRef.current = "";
       setPin("");
+      setShowError(true);
       setShakeKey((k) => k + 1);
     }
   }, [errorNonce]);
 
+  useEffect(() => {
+    if (!locked) return undefined;
+    const id = setTimeout(() => onUnlock?.(), 60000);
+    return () => clearTimeout(id);
+  }, [locked, onUnlock]);
+
   const press = (key) => {
     if (busy || locked) return;
+    setShowError(false);
+    const current = pinRef.current;
     if (key === "clear") {
-      setPin("");
+      writePin("");
       return;
     }
     if (key === "back") {
-      setPin((p) => p.slice(0, -1));
+      writePin(current.slice(0, -1));
       return;
     }
-    setPin((p) => {
-      if (p.length >= 6) return p;
-      const next = p + key;
-      if (next.length === 6) onSubmit(next);
-      return next;
-    });
+    if (current.length >= 6) return;
+    const next = current + key;
+    writePin(next);
+    if (next.length === 6) onSubmit(next);
   };
+
+  pressRef.current = press;
 
   useEffect(() => {
     const onKey = (event) => {
-      if (/^[0-9]$/.test(event.key)) press(event.key);
-      else if (event.key === "Backspace") press("back");
-      else if (event.key === "Escape") press("clear");
+      if (/^[0-9]$/.test(event.key)) pressRef.current(event.key);
+      else if (event.key === "Backspace") pressRef.current("back");
+      else if (event.key === "Escape") pressRef.current("clear");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [busy, locked, onSubmit]);
+  }, []);
 
   return (
     <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#0B0810] px-5">
@@ -110,7 +135,7 @@ export default function PinGate({ onSubmit, busy = false, error = "", errorNonce
           <div className="mt-3 flex h-6 items-center justify-center">
             {locked ? (
               <p className="font-accent text-sm text-[#E4C97F]">Too many attempts. Wait a minute, then try again.</p>
-            ) : error ? (
+            ) : error && showError ? (
               <p className="font-accent text-sm text-[#E8A0B4]">{error}</p>
             ) : busy ? (
               <p className="font-accent text-sm tracking-[0.3em] text-[#C9A24B]">VERIFYING…</p>

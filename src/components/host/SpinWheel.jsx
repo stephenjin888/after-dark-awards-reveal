@@ -179,7 +179,7 @@ const SpinWheel = forwardRef(function SpinWheel({ names = [], winnerIndex = null
   const maxLen = Math.max(...names.map((name) => name.length), 1);
   const arc = (2 * Math.PI * R * 0.62) / total;
   const fontSize = Math.max(9, Math.min(30, arc * 0.7, (R * 0.82) / (maxLen * 0.54)));
-  const labelLimit = total >= 40 ? 24 : 30;
+  const labelLimit = total >= 60 ? 17 : total >= 40 ? 20 : 30;
 
   return (
     <div className="relative h-full w-full">
