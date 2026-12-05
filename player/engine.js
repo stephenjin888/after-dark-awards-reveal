@@ -201,8 +201,10 @@ function createPlayer(root, userCfg) {
 
   // ---------- boot ----------
   function fetchPlaylist() {
-    return fetch(cfg.playlistUrl, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .catch(function () { return fetch(cfg.playlistUrl.replace(CDN, RAW)).then(function (r) { if (!r.ok) throw 0; return r.json(); }); });
+    // raw.githubusercontent first (always the latest commit; jsDelivr branch URLs can serve a stale playlist for hours), then jsDelivr.
+    function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    var rawU = cfg.playlistUrl.replace(CDN, RAW) + '?t=' + Date.now();
+    return get(rawU).catch(function () { return get(cfg.playlistUrl); });
   }
   function boot() {
     fetchPlaylist().then(function (pl) {
