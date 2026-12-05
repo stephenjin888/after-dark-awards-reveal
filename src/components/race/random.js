@@ -8,9 +8,18 @@ function cryptoFill(buf) { return globalThis.crypto.getRandomValues(buf); }
 // Uniform int in [0, n) — rejection sampling, no modulo bias.
 export function randInt(n, fill) {
   fill = fill || cryptoFill;
+  if (n <= 1) return 0;
   var buf = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
   do { fill(buf); } while (buf[0] >= lim);
   return buf[0] % n;
+}
+
+// Uniform float in [0, 1).
+export function randUnit(fill) {
+  fill = fill || cryptoFill;
+  var buf = new Uint32Array(1);
+  fill(buf);
+  return buf[0] / 4294967296;
 }
 
 // Fisher–Yates, in place, driven by randInt (never Math.random). Returns arr.

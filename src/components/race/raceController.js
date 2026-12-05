@@ -21,6 +21,7 @@ export function createRaceController(opts) {
   var SETUP_MSG = 'Setup needed: paste the Apps Script web app URL into config.js.';
 
   var awards = [], cur = 0, mode = 'race', fieldMode = 'tied';
+  var lastArchetype = null;
   var phase = 'pin', lanes = [], race = null, tie = null, gTime = 0;
   var cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   var flash = 0, confetti = [], hudTimer = null, lastWinner = null;
@@ -203,9 +204,11 @@ export function createRaceController(opts) {
       // Keep the lanes the audience already sees; only rebuild (and reshuffle) if the runner set changed.
       var names = rv.runners.map(function (r) { return r.name; });
       if (!sameSet(names, lanes.map(function (l) { return l.name; }))) buildLanes(names.sort(), rv.pair);
-      var plans = planRace(rv, lanes.map(function (l) { return l.name; }));
+      var plans = planRace(rv, lanes.map(function (l) { return l.name; }), { lastArchetype: lastArchetype });
+      lastArchetype = plans.archetype || lastArchetype;
       race = { plans: plans, t: 0, running: true, scale: 1, slowHold: 0, crossed: false, done: false, endT: 0, rv: rv };
-      hooks.lastPlan = plans.map(function (p, i) { return { name: lanes[i].name, share: p.share, finalX: p.F, winner: p.isW }; });
+      hooks.lastPlan = plans.map(function (p, i) { return { name: lanes[i].name, share: p.share, finalX: p.F, winner: p.isW, archetype: plans.archetype }; });
+      hooks.lastArchetype = lastArchetype;
       phase = 'racing'; hint('');
     }).catch(function () { if (dead) return; phase = 'ready'; hudMsg('Cannot reach the sheet.'); hint('Click or press Space to start the race'); });
   }
@@ -478,7 +481,7 @@ export function createRaceController(opts) {
     },
     shuffleInPlace: function (arr) { return shuffleInPlace(arr); },
     randInt: function (n) { return randInt(n); },
-    lastPlan: null, winnerShown: null, wheelTarget: null, wheelLanded: null,
+    lastPlan: null, lastArchetype: null, winnerShown: null, wheelTarget: null, wheelLanded: null,
   };
   window.__reveal = hooks;
 
