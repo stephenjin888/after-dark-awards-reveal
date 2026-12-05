@@ -68,7 +68,17 @@ function createPlayer(root, userCfg) {
   function fallbackFor(it) { return it.url.indexOf(CDN) === 0 ? RAW + it.url.slice(CDN.length) : null; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var q = { phase: 1, buf: [], carry: [], last: null, cycles: 0 };
-  function pickIdx(pool, last) { for (var i = 0; i < pool.length; i++) if (pool[i].src !== last) return i; return 0; }
+  // Prefer the group with the most shots left (stops one group being stranded at the end of a pass and playing back to back); never the same group as `last` when avoidable.
+  function pickIdx(pool, last) {
+    var cnt = {}, i, best = -1, bc = -1, rnd = -1;
+    for (i = 0; i < pool.length; i++) cnt[pool[i].src] = (cnt[pool[i].src] || 0) + 1;
+    var cands = [];
+    for (i = 0; i < pool.length; i++) if (pool[i].src !== last) cands.push(i);
+    if (!cands.length) return 0;
+    if (Math.random() < 0.3) return cands[Math.floor(Math.random() * cands.length)];
+    for (i = 0; i < cands.length; i++) { var c = cnt[pool[cands[i]].src]; if (c > bc) { bc = c; best = cands[i]; } }
+    return best;
+  }
   function buildPhase() {
     var all = allItems();
     for (var tries = 0; tries < 2; tries++) {
